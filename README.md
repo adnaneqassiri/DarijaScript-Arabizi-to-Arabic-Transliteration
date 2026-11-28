@@ -40,6 +40,64 @@ output directory above when checking the cleaning process. Its seed defaults to
 42 and can be set with `--seed`. The cleaning notebook uses the same functions
 and does not overwrite the splits.
 
+## Character tokenizer
+
+`CharacterTokenizer` builds a deterministic character vocabulary and supports
+encoding, decoding, and saving it for later inference. The saved vocabularies in
+`data/processed/source_vocab.json` and `data/processed/target_vocab.json` are
+built from the fixed training split only. Rebuild them with:
+
+```bash
+python scripts/build_vocabularies.py
+```
+
+The command accepts `--train` and `--output-dir` for other datasets or output
+locations. You can also build separate vocabularies directly in Python:
+
+```python
+import pandas as pd
+from scripts.character_tokenizer import CharacterTokenizer
+
+train = pd.read_csv("data/processed/train.csv")
+source = CharacterTokenizer(train["Darija_latin"])
+target = CharacterTokenizer(train["Darija_arabic"])
+ids = source.encode("salam", add_bos=True, add_eos=True)
+text = source.decode(ids)
+source.save("source_vocab.json")
+source = CharacterTokenizer.load("source_vocab.json")
+```
+
+The special IDs are `pad_id`, `unk_id`, `bos_id`, and `eos_id`. Unseen
+characters encode as `unk_id`; decoding skips special tokens by default. Pass
+`skip_special_tokens=False` to see their textual representations. Text is not
+normalized automatically. Calling `fit` replaces the existing vocabulary.
+
+## Character embeddings
+
+`CharacterEmbeddings` provides independent, randomly initialized and trainable
+64-dimensional source and target embedding tables, with 0.1 dropout. Padding
+vectors are kept at zero. Load the saved training vocabularies to size the tables:
+
+```python
+import torch
+from scripts.character_tokenizer import CharacterTokenizer
+from scripts.character_embeddings import CharacterEmbeddings
+
+source = CharacterTokenizer.load("data/processed/source_vocab.json")
+target = CharacterTokenizer.load("data/processed/target_vocab.json")
+embeddings = CharacterEmbeddings(len(source), len(target),
+                                 source_pad_id=source.pad_id,
+                                 target_pad_id=target.pad_id)
+source_ids = torch.tensor([source.encode("salam", add_eos=True)])
+target_ids = torch.tensor([target.encode("سلام", add_bos=True, add_eos=True)])
+source_vectors = embeddings.embed_source(source_ids)
+target_vectors = embeddings.embed_target(target_ids)
+```
+
+Each output has one 64-dimensional vector per input token. Call `embeddings.eval()`
+to disable dropout for evaluation; training is enabled by default. These tables
+are building blocks for a model and must be trained with that model.
+
 ## Evaluation and tests
 
 Open `notebooks/characterlevel_transliterate.ipynb` to run the baseline on the
