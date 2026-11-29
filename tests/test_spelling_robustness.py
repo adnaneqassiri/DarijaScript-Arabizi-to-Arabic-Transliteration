@@ -1,6 +1,6 @@
 import unittest
 
-from scripts.spelling_robustness import build_robustness_dataframe, evaluate_robustness
+from src.spelling_robustness import build_robustness_dataframe, evaluate_robustness
 
 
 class SpellingRobustnessTests(unittest.TestCase):

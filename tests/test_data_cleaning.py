@@ -5,7 +5,7 @@ from pathlib import Path
 import pandas as pd
 from pandas.testing import assert_frame_equal
 
-from scripts.data_cleaning import clean_data, prepare_data, split_data
+from src.data_cleaning import clean_data, prepare_data, split_data
 
 
 class DataCleaningTests(unittest.TestCase):

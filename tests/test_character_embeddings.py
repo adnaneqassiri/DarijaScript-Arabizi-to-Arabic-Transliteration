@@ -2,7 +2,7 @@ import unittest
 
 import torch
 
-from scripts.character_embeddings import CharacterEmbeddings
+from src.character_embeddings import CharacterEmbeddings
 
 
 class CharacterEmbeddingsTests(unittest.TestCase):

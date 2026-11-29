@@ -27,12 +27,12 @@ splits and the split manifest. Use validation for development and reserve test
 for final evaluation. Do not regenerate or change the tracked splits to improve
 results.
 
-To download the source again, run `python scripts/download_data.py`. This writes
+To download the source again, run `python src/download_data.py`. This writes
 to `data/raw/` and can overwrite the tracked raw files. To inspect how splits
 would be generated without overwriting the fixed ones, run:
 
 ```bash
-python scripts/data_cleaning.py --output-dir /tmp/darijascript-prepared
+python src/data_cleaning.py --output-dir /tmp/darijascript-prepared
 ```
 
 The script defaults to writing into `data/processed/`, so use the explicit
@@ -48,7 +48,7 @@ encoding, decoding, and saving it for later inference. The saved vocabularies in
 built from the fixed training split only. Rebuild them with:
 
 ```bash
-python scripts/build_vocabularies.py
+python src/build_vocabularies.py
 ```
 
 The command accepts `--train` and `--output-dir` for other datasets or output
@@ -56,7 +56,7 @@ locations. You can also build separate vocabularies directly in Python:
 
 ```python
 import pandas as pd
-from scripts.character_tokenizer import CharacterTokenizer
+from src.character_tokenizer import CharacterTokenizer
 
 train = pd.read_csv("data/processed/train.csv")
 source = CharacterTokenizer(train["Darija_latin"])
@@ -80,8 +80,8 @@ vectors are kept at zero. Load the saved training vocabularies to size the table
 
 ```python
 import torch
-from scripts.character_tokenizer import CharacterTokenizer
-from scripts.character_embeddings import CharacterEmbeddings
+from src.character_tokenizer import CharacterTokenizer
+from src.character_embeddings import CharacterEmbeddings
 
 source = CharacterTokenizer.load("data/processed/source_vocab.json")
 target = CharacterTokenizer.load("data/processed/target_vocab.json")
@@ -98,10 +98,55 @@ Each output has one 64-dimensional vector per input token. Call `embeddings.eval
 to disable dropout for evaluation; training is enabled by default. These tables
 are building blocks for a model and must be trained with that model.
 
+## GRU encoder–decoder
+
+`GRUSeq2Seq` combines the character embeddings with a unidirectional GRU
+encoder and decoder, followed by a vocabulary projection. The default hidden
+size is 128 with one layer; both are configurable. Set `bidirectional_encoder=True`
+to use both encoder directions with a learned bridge to the decoder. It uses no attention. Source
+and target tensors are batch-first and right-padded. Add EOS to each source;
+targets must start with BOS and end with EOS before padding.
+
+```python
+import torch
+from src.character_tokenizer import CharacterTokenizer
+from src.gru_seq2seq import GRUSeq2Seq
+
+source = CharacterTokenizer.load("data/processed/source_vocab.json")
+target = CharacterTokenizer.load("data/processed/target_vocab.json")
+model = GRUSeq2Seq(len(source), len(target), source_pad_id=source.pad_id,
+                   target_pad_id=target.pad_id)
+optimizer = torch.optim.Adam(model.parameters(), lr=0.001)
+source_ids = torch.tensor([source.encode("salam", add_eos=True)])
+target_ids = torch.tensor([target.encode("سلام", add_bos=True, add_eos=True)])
+model.train()
+optimizer.zero_grad()
+loss = model.loss(source_ids, target_ids)  # teacher forcing, ignores padding
+loss.backward()
+optimizer.step()
+
+model.eval()
+generated = model.greedy_decode(source_ids, bos_id=target.bos_id,
+                                eos_id=target.eos_id, max_new_tokens=100)
+print(target.decode(generated[0].tolist()))
+```
+
+This example demonstrates one training step; it does not train a useful model.
+Greedy decoding returns IDs after BOS, including EOS when generated, and pads
+finished sequences in a batch. Evaluate a trained model on the validation split
+according to the testing strategy and record the decoding length limit.
+
+## Training notebook
+
+Open `notebooks/gru_train_evaluate.ipynb` and run its cells in order to train the
+GRU, select a checkpoint using validation CER, and evaluate the selected model
+on the test split. Each run saves its configuration, vocabulary copies, training
+history, checkpoint, test predictions, and metrics under `runs/`.
+
 ## Evaluation and tests
 
 Open `notebooks/characterlevel_transliterate.ipynb` to run the baseline on the
-validation split. `scripts/metrics.py` provides DataFrame and CSV interfaces for
+validation split. `src/metrics.py` provides DataFrame and CSV interfaces for
 CER, WER, and exact match; see the testing strategy for examples and scoring
 rules. Run the tests from the project root with:
 

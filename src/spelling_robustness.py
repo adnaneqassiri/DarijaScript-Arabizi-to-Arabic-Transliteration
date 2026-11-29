@@ -5,7 +5,7 @@ from collections.abc import Callable
 
 import pandas as pd
 
-from scripts.metrics import evaluate_dataframe
+from src.metrics import evaluate_dataframe
 
 
 # Each replacement is limited to one known test example, not applied globally.

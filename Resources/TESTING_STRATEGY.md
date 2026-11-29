@@ -27,7 +27,7 @@ CER and WER may exceed 1 when predictions contain many insertions. They are unde
 From the project root, evaluate a saved prediction file and verify its IDs and order against the test split:
 
 ```bash
-python scripts/metrics.py predictions.csv --expected-ids data/processed/test.csv
+python src/metrics.py predictions.csv --expected-ids data/processed/test.csv
 ```
 
 ## Spelling robustness
@@ -38,10 +38,10 @@ Test whether a method handles alternate Arabizi spellings of the same expression
 - Check that each variant preserves the meaning and Arabic reference. Use the same validated pairs for every method; do not use them for training or tuning.
 - Report CER, WER, and exact match for the original and variant inputs. Also report **ΔCER = variant CER − original CER**. A smaller increase suggests greater robustness, but compare absolute CER too.
 
-`scripts/spelling_robustness.py` provides a starter sample of ten paired test examples. Review the variants with a Darija speaker before interpreting results, and expand the sample for a more useful comparison. From the project root, pass a function that transliterates one string:
+`src/spelling_robustness.py` provides a starter sample of ten paired test examples. Review the variants with a Darija speaker before interpreting results, and expand the sample for a more useful comparison. From the project root, pass a function that transliterates one string:
 
 ```python
-from scripts.spelling_robustness import build_robustness_dataframe, evaluate_robustness
+from src.spelling_robustness import build_robustness_dataframe, evaluate_robustness
 
 sample = build_robustness_dataframe()
 predictions, scores = evaluate_robustness(sample, transliterate)

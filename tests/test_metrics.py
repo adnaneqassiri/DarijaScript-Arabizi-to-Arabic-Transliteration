@@ -5,7 +5,7 @@ from pathlib import Path
 
 import pandas as pd
 
-from scripts.metrics import calculate_metrics, edit_distance, evaluate_csv, evaluate_dataframe
+from src.metrics import calculate_metrics, edit_distance, evaluate_csv, evaluate_dataframe
 
 
 class MetricsTests(unittest.TestCase):

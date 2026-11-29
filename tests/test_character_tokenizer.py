@@ -3,7 +3,7 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from scripts.character_tokenizer import CharacterTokenizer
+from src.character_tokenizer import CharacterTokenizer
 
 
 class CharacterTokenizerTests(unittest.TestCase):
