@@ -1,0 +1,6 @@
+category,count,proportion,column
+letters,199010,0.815711703440163,Darija_arabic
+numbers,179,0.0007336937586844339,Darija_arabic
+other,5150,0.02110906624147952,Darija_arabic
+punctuation,5248,0.02151075332723971,Darija_arabic
+whitespace,34384,0.14093478323243336,Darija_arabic

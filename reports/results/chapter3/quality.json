@@ -1,0 +1,9 @@
+{
+  "raw_pairs": 10000,
+  "exact_duplicate_pairs_extra_rows": 154,
+  "ambiguous_source_strings": 11,
+  "rows_with_ambiguous_source": 29,
+  "processed_pairs": 9845,
+  "recomputed_clean_pairs": 9845,
+  "raw_parquet_matches_csv": true
+}

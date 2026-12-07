@@ -136,6 +136,12 @@ Greedy decoding returns IDs after BOS, including EOS when generated, and pads
 finished sequences in a batch. Evaluate a trained model on the validation split
 according to the testing strategy and record the decoding length limit.
 
+The shared `GRUSeq2Seq` also supports `use_attention=True`, with either a
+unidirectional or bidirectional encoder. Additive attention is implemented in
+`src/attention.py`. `BiGRUAttention` in `src/gru_seq2seq.py` configures the
+shared model with both bidirectionality and attention, and can load checkpoints
+from the earlier BiGRU attention implementation.
+
 ## Training notebook
 
 Open `notebooks/gru_train_evaluate.ipynb` and run its cells in order to train the
