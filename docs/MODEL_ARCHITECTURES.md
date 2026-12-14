@@ -1,6 +1,6 @@
 # Model architectures: implementation inventory
 
-This inventory describes the current working-tree implementation and the configurations in the two neural-model notebooks. M0, M1 and M2 are labels used here for the requested comparison. Neural dimensions and parameter counts below use the current notebook configurations and the checked-in vocabularies; they are not claims about every historical run. The classes are configurable, and their constructor defaults are hidden size 128 and one layer. For example, `runs/20261130T193610Z-4ab86c20/config.json` records an M2 run with hidden size 256, while `runs/20261128T225752Z-a5e8a620/config.json` records an M1 run with hidden size 128 and one layer. Use each run's own configuration and vocabulary when describing that run.
+This inventory describes the current working-tree implementation and the configurations in the three neural-model notebooks. M0, M1, M2 and M3 label the models in the comparison. Neural dimensions and parameter counts below use the current notebook configurations and the checked-in vocabularies; they are not claims about every historical run. The classes are configurable, and their constructor defaults are hidden size 128 and one layer. For example, `runs/20261130T193610Z-4ab86c20/config.json` records an M3 configuration with hidden size 256, while `runs/20261128T225752Z-a5e8a620/config.json` records an M1 run with hidden size 128 and one layer. Use each run's own configuration and vocabulary when describing that run.
 
 ## M0 — Rule-based character mapping
 
@@ -33,7 +33,7 @@ The mapping and application to validation data are implemented. The notebook's f
 
 ## Shared neural-model conventions
 
-Sources: `src/character_tokenizer.py` (`CharacterTokenizer`), `src/character_embeddings.py` (`CharacterEmbeddings`), `src/gru_seq2seq.py` (`GRUSeq2Seq`, `BiGRUAttention`), and the model notebooks `notebooks/gru_train_evaluate.ipynb` and `notebooks/bigru_attention_train_evaluate.ipynb` (configuration, data loader and model construction cells).
+Sources: `src/character_tokenizer.py` (`CharacterTokenizer`), `src/character_embeddings.py` (`CharacterEmbeddings`), `src/gru_seq2seq.py` (`GRUSeq2Seq`, `BiGRUAttention`), and the [M1](../notebooks/M1:gru_training_evaluation.ipynb), [M2](../notebooks/M2:bigru_training_evaluation.ipynb), and [M3](../notebooks/M3:bigru_attention_training_evaluation.ipynb) notebooks (configuration, data loader and model construction cells).
 
 - The saved training-derived vocabularies `data/processed/source_vocab.json` and `data/processed/target_vocab.json` have **76** and **92** entries, respectively, including PAD=0, UNK=1, BOS=2 and EOS=3. Unseen characters map to UNK. Separate, trainable source and target embedding tables have width **64**, with padding index 0 and embedding dropout **0.1** during training. The GRUs use PyTorch's default recurrent dropout **0**, including between layers; evaluation disables embedding dropout.
 - Notebook loaders append EOS to source characters and surround target characters with BOS and EOS; sequences are right-padded. `encode` packs source embeddings using non-padding lengths. Training `loss` sends `target_ids[:, :-1]` to `forward`, predicts `target_ids[:, 1:]` with teacher forcing, and ignores padding labels. `greedy_decode` starts with BOS, feeds each argmax back, stops when all sequences reach EOS or the configured length limit, and pads already finished sequences. The notebooks set the limit to 150.
@@ -41,20 +41,28 @@ Sources: `src/character_tokenizer.py` (`CharacterTokenizer`), `src/character_emb
 
 ## M1 — GRU encoder–decoder
 
-Current notebook: `notebooks/gru_train_evaluate.ipynb`, `CONFIG` sets `hidden_size=256`, `num_layers=2`, `bidirectional_encoder=False`; `use_attention` is omitted and defaults to false. The encoder and decoder are both unidirectional two-layer GRUs with hidden width 256.
+Current notebook: `notebooks/M1:gru_training_evaluation.ipynb`, `CONFIG` sets `hidden_size=128`, `num_layers=2`, `bidirectional_encoder=False`; `use_attention` is omitted and defaults to false. The encoder and decoder are both unidirectional two-layer GRUs with hidden width 128.
 
 Diagram / forward flow (`GRUSeq2Seq.encode` and `forward`):
 
-1. Source IDs **(B, S)** → source embedding and dropout **(B, S, 64)** → length-based packing → encoder GRU. Its final hidden tensor is **(2, B, 256)**; intermediate encoder outputs are not passed to the decoder.
+1. Source IDs **(B, S)** → source embedding and dropout **(B, S, 64)** → length-based packing → encoder GRU. Its final hidden tensor is **(2, B, 128)**; intermediate encoder outputs are not passed to the decoder.
 2. The encoder final hidden tensor directly initializes the corresponding decoder layers, with no bridge.
-3. Teacher-forced decoder input IDs **(B, T)** → target embedding and dropout **(B, T, 64)** → decoder GRU initialized as above → decoder outputs **(B, T, 256)** and final hidden **(2, B, 256)**.
-4. `output_projection`, a biased `Linear(256, 92)`, independently transforms decoder outputs into logits **(B, T, 92)**. Greedy inference instead applies this projection at each generated step.
+3. Teacher-forced decoder input IDs **(B, T)** → target embedding and dropout **(B, T, 64)** → decoder GRU initialized as above → decoder outputs **(B, T, 128)** and final hidden **(2, B, 128)**.
+4. `output_projection`, a biased `Linear(128, 92)`, independently transforms decoder outputs into logits **(B, T, 92)**. Greedy inference instead applies this projection at each generated step.
 
-Total parameters: **1,318,492**; trainable parameters: **1,318,492**.
+Total parameters: **369,756**; trainable parameters: **369,756**.
 
-## M2 — Bidirectional GRU with additive attention
+## M2 — Bidirectional GRU encoder–decoder
 
-Current notebook: `notebooks/bigru_attention_train_evaluate.ipynb`, `CONFIG` sets `hidden_size=128` and `num_layers=2`. `BiGRUAttention` enables the bidirectional encoder and attention in `GRUSeq2Seq`. The two-layer encoder has width **128 per direction**; the two-layer decoder has width **128**.
+Current notebook: `notebooks/M2:bigru_training_evaluation.ipynb`, `CONFIG` sets `hidden_size=128`, `num_layers=2`, `bidirectional_encoder=True`, and `use_attention=False`. Its training and decoding settings match M1 and M3.
+
+`GRUSeq2Seq.encode` packs the embedded source and produces final states **(4, B, 128)**. For each layer it concatenates the two directions to **(2, B, 256)**, then applies the shared `Linear(256, 128)` bridge and `tanh`. The resulting **(2, B, 128)** tensor initializes the decoder. The decoder takes target embeddings **(B, T, 64)**, produces **(B, T, 128)** outputs, and projects them with a biased `Linear(128, 92)` to **(B, T, 92)** logits.
+
+Total parameters: **674,524**; trainable parameters: **674,524**.
+
+## M3 — Bidirectional GRU with additive attention
+
+Current notebook: `notebooks/M3:bigru_attention_training_evaluation.ipynb`, `CONFIG` sets `hidden_size=128` and `num_layers=2`. `BiGRUAttention` enables the bidirectional encoder and attention in `GRUSeq2Seq`. The two-layer encoder has width **128 per direction**; the two-layer decoder has width **128**.
 
 Diagram / forward flow (`GRUSeq2Seq.encode`, `decode_step`, `forward`; `AdditiveAttention.forward` in `src/attention.py`):
 
@@ -70,16 +78,16 @@ Total parameters: **845,660**; trainable parameters: **845,660**.
 
 ## Comparison
 
-| Property | M0 | M1: current notebook | M2: current notebook |
-|---|---|---|---|
-| Processing | Longest-key character mapping | Character GRU encoder–decoder | Bidirectional character GRU encoder–decoder with additive attention |
-| Source / target vocabulary | Mapping keys / mapped strings | 76 / 92 | 76 / 92 |
-| Source / target embeddings | None | 64 / 64 | 64 / 64 |
-| Encoder / decoder layers | None | 2 / 2 | 2 / 2 |
-| Encoder / decoder hidden widths | None | 256 / 256 | 128 per direction / 128 |
-| Encoder-to-decoder transfer | None | Final state directly | Concatenate directions, linear bridge, tanh |
-| Attention / context | None | None | Masked additive / 256 |
-| Output | Mapped text | Linear 256 → 92 logits | Linear 384 → 92 logits |
-| Parameters, total / trainable | 0 / 0 | 1,318,492 / 1,318,492 | 845,660 / 845,660 |
+| Property | M0 | M1: current notebook | M2: current notebook | M3: current notebook |
+|---|---|---|---|---|
+| Processing | Longest-key character mapping | Character GRU encoder–decoder | Bidirectional character GRU encoder–decoder | Bidirectional character GRU encoder–decoder with additive attention |
+| Source / target vocabulary | Mapping keys / mapped strings | 76 / 92 | 76 / 92 | 76 / 92 |
+| Source / target embeddings | None | 64 / 64 | 64 / 64 | 64 / 64 |
+| Encoder / decoder layers | None | 2 / 2 | 2 / 2 | 2 / 2 |
+| Encoder / decoder hidden widths | None | 128 / 128 | 128 per direction / 128 | 128 per direction / 128 |
+| Encoder-to-decoder transfer | None | Final state directly | Concatenate directions, linear bridge, tanh | Concatenate directions, linear bridge, tanh |
+| Attention / context | None | None | None | Masked additive / 256 |
+| Output | Mapped text | Linear 128 → 92 logits | Linear 128 → 92 logits | Linear 384 → 92 logits |
+| Parameters, total / trainable | 0 / 0 | 369,756 / 369,756 | 674,524 / 674,524 | 845,660 / 845,660 |
 
 The architectures and greedy decoding described above are implemented, including the optional attention and bidirectionality paths. The notebook configurations specify executable model constructions; their presence alone does not establish that a particular configuration was trained or evaluated. Historical configurations can differ from the current notebooks.

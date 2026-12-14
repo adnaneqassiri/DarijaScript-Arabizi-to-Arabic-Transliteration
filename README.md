@@ -142,11 +142,16 @@ unidirectional or bidirectional encoder. Additive attention is implemented in
 shared model with both bidirectionality and attention, and can load checkpoints
 from the earlier BiGRU attention implementation.
 
-## Training notebook
+## Training notebooks
 
-Open `notebooks/gru_train_evaluate.ipynb` and run its cells in order to train the
-GRU, select a checkpoint using validation CER, and evaluate the selected model
-on the test split. Each run saves its configuration, vocabulary copies, training
+Run the cells in order for the model you want to train.
+
+- [M1 — GRU encoder–decoder](./notebooks/M1:gru_training_evaluation.ipynb)
+- [M2 — Bidirectional GRU encoder–decoder](./notebooks/M2:bigru_training_evaluation.ipynb)
+- [M3 — Bidirectional GRU with attention](./notebooks/M3:bigru_attention_training_evaluation.ipynb)
+
+Each notebook selects a checkpoint using validation CER and evaluates it on the
+test split. Each run saves its configuration, vocabulary copies, training
 history, checkpoint, test predictions, and metrics under `runs/`.
 
 ## Evaluation and tests
