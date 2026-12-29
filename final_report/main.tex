@@ -1,0 +1,4705 @@
+% !TeX program = xelatex
+\documentclass[12pt,a4paper,oneside]{report}
+\usepackage{fontspec}
+\usepackage{graphicx}
+\graphicspath{{./}{../}{final_report/}}
+\usepackage{float}
+\usepackage{booktabs}
+\usepackage{microtype}
+\usepackage{geometry}
+\usepackage{xcolor}
+\usepackage{titlesec}
+\usepackage{fancyhdr}
+\usepackage{setspace}
+\usepackage{amsmath,amssymb}
+\usepackage{caption}
+\usepackage{subcaption}
+\usepackage{enumitem}
+\usepackage[nottoc,notlof,notlot,notindex]{tocbibind}
+\usepackage{hyperref}
+\usepackage{longtable}
+\usepackage{polyglossia}
+
+\setdefaultlanguage{english}
+\setotherlanguage{arabic}
+\newfontfamily\arabicfont[Script=Arabic]{Amiri}
+
+\geometry{
+    top=2.5cm,
+    bottom=2.5cm,
+    left=2.8cm,
+    right=2.5cm
+}
+
+\setstretch{1.25}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{6pt}
+\setlength{\headheight}{15pt}
+
+\definecolor{primary}{HTML}{183153}
+\definecolor{secondary}{HTML}{356A8A}
+\definecolor{muted}{HTML}{6B7280}
+
+\titleformat{\chapter}[display]
+    {\normalfont\bfseries\color{primary}}
+    {\Large\MakeUppercase{\chaptertitlename}
+    \ \thechapter}
+    {10pt}
+    {\Huge}
+    [\vspace{8pt}\titlerule]
+
+\titlespacing*{\chapter}{0pt}{-15pt}{30pt}
+
+\titleformat{\section}
+    {\Large\bfseries\color{primary}}
+    {\thesection}{1em}{}
+
+\titleformat{\subsection}
+    {\large\bfseries\color{secondary}}
+    {\thesubsection}{1em}{}
+
+\pagestyle{fancy}
+\fancyhf{}
+
+\fancyhead[L]{\small\textcolor{muted}{DarijaScript}}
+\fancyhead[R]{\small\textcolor{muted}{\nouppercase{\leftmark}}}
+\fancyfoot[C]{\thepage}
+
+\renewcommand{\headrulewidth}{0.4pt}
+\renewcommand{\footrulewidth}{0pt}
+
+\fancypagestyle{plain}{
+    \fancyhf{}
+    \fancyfoot[C]{\thepage}
+    \renewcommand{\headrulewidth}{0pt}
+}
+
+\renewcommand{\chaptermark}[1]{
+    \markboth{#1}{}
+}
+
+\hypersetup{
+    colorlinks=true,
+    linkcolor=primary,
+    citecolor=secondary,
+    urlcolor=secondary,
+    pdftitle={DarijaScript},
+    pdfsubject={Comparative Study of Arabizi Transliteration}
+}
+
+\setcounter{tocdepth}{2}
+\setcounter{secnumdepth}{3}
+
+\captionsetup{
+    font=small,
+    labelfont=bf
+}
+
+\begin{document}
+
+\begin{titlepage}
+    \centering
+
+    \includegraphics[width=0.8\textwidth]{report_figures/logo-ensa-long.png} % Insérer le logo ici
+
+    \vspace{0.5cm}
+
+    \vfill
+
+    {\Large\textcolor{muted}{NLP PROJECT REPORT}\par}
+
+    \vspace{0.6cm}
+
+    {\color{primary}\rule{\textwidth}{1.5pt}}
+
+    \vspace{0.5cm}
+
+    {\Huge\bfseries\color{primary}
+    DarijaScript\par}
+
+    \vspace{0.5cm}
+
+    {\LARGE
+    A Comparative Study of Rule-Based and Neural
+    Approaches for Moroccan Arabizi-to-Arabic
+    Script Transliteration\par}
+
+    \vspace{0.5cm}
+
+    {\color{primary}\rule{\textwidth}{1.5pt}}
+
+    \vfill
+
+    \begin{minipage}[t]{0.48\textwidth}
+        \raggedright
+        \textbf{Prepared by:}\\[6pt]
+        Yasser Nadi\\
+        Adnane Qassiri\\
+        Said Jadli
+    \end{minipage}
+    \hfill
+    \begin{minipage}[t]{0.45\textwidth}
+        \raggedleft
+        \textbf{Supervised by:}\\[6pt]
+        Belcaid Anass
+    \end{minipage}
+
+    \vfill
+
+    {\large Academic Year 2026--2027}
+
+\end{titlepage}
+
+\pagenumbering{roman}
+
+\chapter*{Abstract}
+\addcontentsline{toc}{chapter}{Abstract}
+
+Moroccan Darija is often written in Arabizi, which uses Latin letters
+and digits with variable spellings. DarijaScript compares four methods
+for converting Moroccan Arabizi into Arabic script. The comparison uses
+a deterministic mapping baseline (M0), a gated recurrent unit (GRU)
+encoder--decoder (M1), a model with a bidirectional GRU encoder (M2),
+and a bidirectional GRU model with additive attention (M3). All four
+systems are evaluated on the same 986 held-out sentence pairs from
+DODa-10K and on ten original--modified spelling pairs.
+
+On the standard test set, M3 achieves a character error rate (CER) of
+3.10\%, a word error rate of 7.66\%, and an exact match rate of 82.05\%.
+The rule-based baseline outperforms both recurrent models without
+attention. On the ten modified spellings, M3 has the lowest CER
+(5.58\%), while M0 achieves a higher exact match rate (20\% versus
+10\%). These results show that the attention model performs best on the
+standard test set and that the ranking under spelling variation
+depends on the metric.
+
+\medskip
+\textbf{Keywords}\quad Moroccan Darija, Arabizi, transliteration,
+character-level modeling, gated recurrent units, additive attention
+
+\tableofcontents
+\clearpage
+
+\phantomsection
+\addcontentsline{toc}{chapter}{List of Figures}
+\listoffigures
+\clearpage
+
+\phantomsection
+\addcontentsline{toc}{chapter}{List of Tables}
+\listoftables
+\clearpage
+
+\chapter*{List of Abbreviations}
+\addcontentsline{toc}{chapter}{List of Abbreviations}
+
+\begingroup
+\renewcommand{\arraystretch}{1.15}
+\begin{tabular}{@{}p{.24\textwidth}p{\dimexpr.76\textwidth-2\tabcolsep\relax}@{}}
+    \toprule
+    \textbf{Abbreviation} & \textbf{Meaning} \\
+    \midrule
+    BiGRU & Bidirectional gated recurrent unit \\
+    BOS & Beginning of sequence \\
+    CER & Character error rate \\
+    CODA & Conventional Orthography for Dialectal Arabic \\
+    CSV & Comma-separated values \\
+    CUDA & Compute Unified Device Architecture \\
+    DODa & Darija Open Dataset \\
+    EDA & Exploratory data analysis \\
+    EOS & End of sequence \\
+    GBST & Gradient-based subword tokenization \\
+    GPU & Graphics processing unit \\
+    GRU & Gated recurrent unit \\
+    JSON & JavaScript Object Notation \\
+    LSTM & Long short-term memory \\
+    NLP & Natural language processing \\
+    PAD & Padding token \\
+    RAM & Random-access memory \\
+    RNN & Recurrent neural network \\
+    Seq2Seq & Sequence-to-sequence \\
+    SOS & Start of sequence \\
+    UNK & Unknown token \\
+    WER & Word error rate \\
+    \bottomrule
+\end{tabular}
+\endgroup
+
+\clearpage
+\pagenumbering{arabic}
+
+
+\chapter{Introduction}
+
+\section{Context and Motivation}
+
+The increasing use of digital communication platforms has significantly
+influenced the way languages are written and exchanged online. Moroccan
+Darija, the Arabic dialect widely spoken in Morocco, is frequently written
+using Latin characters combined with numerical symbols, a writing convention
+commonly known as \textit{Arabizi}. Originally encouraged by the limited
+availability of Arabic keyboards, Arabizi has become a widespread form of
+informal communication across social media, messaging applications, and
+online communities.
+
+Unlike standardized writing systems, Moroccan Arabizi does not follow a
+unified orthographic convention. Users represent Arabic sounds through
+different combinations of Latin characters and digits, often influenced
+by their linguistic background, pronunciation, and personal writing
+habits. Consequently, the same word can appear in several written forms.
+For instance, the Arabic word \textarabic{واش} may be written as
+\textit{wach}, \textit{wash}, or \textit{wache}. Furthermore, certain
+Arabic letters are represented by multiple Latin characters, such as
+\textit{ch} for \textarabic{ش} and \textit{gh} for \textarabic{غ},
+while vowels may be omitted or represented differently depending on
+the context.
+
+This orthographic variability presents a significant challenge for
+Natural Language Processing (NLP). Conventional text processing methods
+often rely on consistent writing conventions, making them less suitable
+for informal and non-standardized languages. The coexistence of Arabic
+and Latin writing systems also increases textual fragmentation and
+complicates downstream tasks such as sentiment analysis, information
+retrieval, text classification, and language modeling.
+
+Transliteration from Arabizi to Arabic script represents a potential
+solution to these challenges. Unlike translation, transliteration aims
+to transform the writing system while preserving the original linguistic
+content. However, due to the ambiguity and variability of Moroccan
+Arabizi, this transformation cannot always be achieved through simple
+character substitution rules. It requires models capable of learning
+variable-length character correspondences, contextual dependencies,
+and alternative spelling patterns directly from data.
+
+Recent advances in deep learning and sequence-to-sequence modeling
+provide promising approaches to addressing these challenges. Recurrent
+neural networks equipped with attention mechanisms can learn contextual
+representations and flexible alignments between input and output
+sequences, while Transformer-based architectures offer alternative
+mechanisms for capturing local and global dependencies through
+self-attention.
+
+In this context, the present project aims to investigate and comparatively
+evaluate different character-level neural architectures for automatic
+Moroccan Darija transliteration from Arabizi to Arabic script. Particular
+attention is given to their ability to handle orthographic variability,
+ambiguous character mappings, and variable-length correspondences,
+without relying on manually predefined transliteration rules. Through
+systematic experimentation, this study seeks to identify the architectural
+mechanisms that contribute most effectively to transliteration accuracy,
+robustness, and computational efficiency, ultimately supporting the
+development of NLP resources and technologies adapted to Moroccan Darija.
+
+\section{Problem Statement}
+
+The automatic transliteration of Moroccan Darija from Arabizi to Arabic
+script is a challenging task due to the absence of standardized writing
+conventions. Unlike languages with established orthographic rules,
+Moroccan Arabizi allows users to represent the same word using different
+combinations of Latin characters and digits.
+
+The main challenges addressed in this project are:
+
+\begin{itemize}
+    \item \textbf{Orthographic variability:} The same word can have
+    multiple written forms, such as \textit{wach}, \textit{wash},
+    and \textit{wache}, all corresponding to \textarabic{واش}.
+
+    \item \textbf{Variable-length character correspondences:}
+    A single Arabic character may correspond to multiple Latin
+    characters, such as \textit{gh} for \textarabic{غ} and
+    \textit{ch} for \textarabic{ش}.
+
+    \item \textbf{Context-dependent ambiguity:} The transliteration
+    of certain characters, particularly vowels, depends on their
+    surrounding characters and linguistic context.
+
+    \item \textbf{Lack of orthographic standardization:}
+    Both Moroccan Arabizi and Arabic-script Darija exhibit spelling
+    variations, making it difficult to establish a unique target
+    representation.
+\end{itemize}
+
+These challenges limit the effectiveness of deterministic character
+substitution methods and motivate the use of data-driven approaches
+capable of learning flexible mappings between the two writing systems.
+
+The central problem of this project is therefore to determine how
+effectively different neural sequence-to-sequence architectures can
+learn these mappings and generalize to unseen Arabizi sequences.
+
+
+\section{Project Objectives}
+
+The main objective of this project is to conduct a comparative
+study of rule-based and neural approaches for the automatic
+transliteration of Moroccan Darija from Arabizi to Arabic script,
+in order to assess their effectiveness, robustness, and
+computational efficiency.
+
+More specifically, the project aims to:
+
+\begin{itemize}
+    \item Prepare and preprocess a parallel corpus of Moroccan
+    Darija written in Arabizi and Arabic script, ensuring
+    consistent data preparation and partitioning across
+    the evaluated approaches.
+
+    \item Implement a deterministic rule-based transliteration
+    method based on character mapping to serve as a reference
+    baseline for the comparative study.
+
+    \item Implement a character-level tokenization approach
+    and trainable character embeddings to provide a common
+    input representation across the neural models.
+
+    \item Develop and evaluate a standard GRU-based
+    sequence-to-sequence model as the neural baseline.
+
+    \item Investigate the impact of bidirectional encoding,
+    attention mechanisms, and Gradient-Based Subword
+    Tokenization (GBST) on transliteration performance.
+
+    \item Compare the implemented approaches under consistent
+    experimental conditions using Character Error Rate (CER),
+    Word Error Rate (WER), and Exact Match Accuracy.
+
+    \item Evaluate the robustness of each approach to
+    orthographic variations in Arabizi through a dedicated
+    spelling variation testing protocol.
+
+    \item Analyze the strengths, limitations, and computational
+    efficiency of each approach through quantitative evaluation
+    and qualitative error analysis.
+\end{itemize}
+
+The expected outcome of this project is a comprehensive
+comparative assessment of rule-based and neural transliteration
+approaches, providing experimental insights into the influence
+of architectural choices on transliteration accuracy,
+robustness to spelling variations, and computational efficiency.
+
+\chapter{Theoretical Background and Literature Review}
+
+\section{Moroccan Darija and Arabizi}
+
+Moroccan Darija is a variety of Arabic widely used in everyday
+communication in Morocco. It is characterized by linguistic
+influences from Modern Standard Arabic, Amazigh, French, and
+Spanish, resulting in distinctive vocabulary, pronunciation,
+and grammatical structures.
+
+Although Darija is traditionally associated with the Arabic
+script, the growth of digital communication has encouraged
+the use of Latin characters to represent spoken Arabic.
+This informal writing system, commonly known as Arabizi,
+is particularly widespread on social media, messaging
+platforms, and online forums.
+
+Unlike standardized writing systems, Arabizi does not follow
+a universally accepted orthography. Its conventions vary
+according to individual preferences, regional pronunciation,
+and linguistic background, making automatic transliteration
+a challenging natural language processing task.
+
+\subsection{Characteristics of Moroccan Arabizi}
+
+Moroccan Arabizi relies on a combination of Latin letters
+and numerical digits to represent Arabic sounds. Digits
+are commonly used to represent phonemes that do not have
+direct equivalents in the Latin alphabet. In addition,
+combinations of Latin characters, known as digraphs,
+are frequently used to represent a single Arabic character.
+
+The main characteristics of Moroccan Arabizi include:
+
+\begin{itemize}
+    \item \textbf{Numerical representation:}
+    Digits such as 3, 7, and 9 are used to represent
+    specific Arabic consonants.
+
+    \item \textbf{Multi-character representation:}
+    Character combinations such as \textit{ch},
+    \textit{kh}, and \textit{gh} represent individual
+    Arabic consonants.
+
+    \item \textbf{Phonetic writing:}
+    Words are generally written according to their
+    perceived pronunciation rather than standardized
+    orthographic rules.
+
+    \item \textbf{Code-switching:}
+    Arabizi sentences may incorporate words and expressions
+    from other languages, particularly French and English.
+
+    \item \textbf{Informal spelling:}
+    Users frequently employ abbreviations, character
+    repetitions, and alternative spellings.
+\end{itemize}
+
+These characteristics make Arabizi a flexible writing
+system but introduce significant variability in the
+representation of Moroccan Darija.
+
+\subsection{Linguistic and Orthographic Challenges}
+
+The absence of standardized orthographic conventions
+introduces several challenges for automatic Arabizi-to-Arabic
+transliteration.
+
+\begin{itemize}
+    \item \textbf{Spelling variability:}
+    The same word may have multiple Arabizi representations
+    without changing its meaning. For example,
+    \textit{wach} and \textit{wash}, or
+    \textit{khoya} and \textit{5oya}, represent
+    equivalent words.
+
+    \item \textbf{Ambiguous character correspondences:}
+    A Latin character may correspond to different Arabic
+    characters depending on the word and its linguistic
+    context. Consequently, a fixed character mapping
+    cannot always determine the correct representation.
+
+    \item \textbf{Variable-length character mappings:}
+    A single Arabic character may correspond to multiple
+    Latin characters, making direct character-by-character
+    substitution insufficient in certain situations.
+
+    \item \textbf{Vowel representation:}
+    Arabizi frequently includes vowels to reflect
+    pronunciation, whereas short vowels are generally
+    omitted in Arabic script. Transliteration therefore
+    requires determining which vowels should be preserved
+    and which should be omitted.
+
+    \item \textbf{Target-side orthographic variability:}
+    Moroccan Darija itself lacks a universally adopted
+    Arabic-script orthography. Consequently, multiple
+    Arabic representations of the same word may be
+    linguistically acceptable.
+\end{itemize}
+
+These challenges highlight the limitations of deterministic
+character mapping and motivate the investigation of neural
+sequence-to-sequence approaches capable of learning
+character correspondences and contextual dependencies
+directly from parallel data. They also justify evaluating
+transliteration models not only in terms of accuracy,
+but also in terms of robustness to spelling variations.
+
+\section{Automatic Transliteration}
+
+Automatic transliteration is a Natural Language Processing
+(NLP) task that consists of converting text from one writing
+system to another while preserving its linguistic content
+and pronunciation as closely as possible.
+
+In the context of Moroccan Darija, automatic transliteration
+aims to convert text written in Arabizi into Arabic script.
+This process is particularly challenging due to the absence
+of standardized spelling conventions and the ambiguity of
+character correspondences between the two writing systems.
+
+Automatic transliteration can be performed using different
+approaches, ranging from deterministic rule-based methods
+to data-driven neural models.
+
+\subsection{Transliteration versus Translation}
+
+Although transliteration and translation both involve
+transforming textual sequences, they address fundamentally
+different linguistic tasks.
+
+Translation consists of transferring the meaning of a text
+from one language to another. It generally involves changes
+in vocabulary, grammatical structures, and sentence
+organization.
+
+In contrast, transliteration consists of converting text
+from one writing system to another without changing its
+underlying language or meaning.
+
+In the context of this project, the objective is not to
+translate Moroccan Darija into Modern Standard Arabic,
+but rather to represent the same Darija expressions using
+Arabic characters instead of Latin characters and digits.
+
+\subsection{Rule-Based Transliteration}
+
+Rule-based transliteration relies on predefined linguistic
+rules and character correspondences to convert text from
+a source writing system to a target writing system.
+
+The simplest approach consists of constructing a mapping
+dictionary that associates each source character or
+combination of characters with its corresponding
+representation in the target script.
+
+Formally, given an input sequence:
+
+\begin{equation}
+    X = (x_1, x_2, \ldots, x_n),
+\end{equation}
+
+a deterministic character mapping function $f$ produces
+an output sequence through the concatenation of the
+corresponding representations:
+
+\begin{equation}
+    Y = f(x_1) \oplus f(x_2) \oplus \cdots \oplus f(x_n),
+\end{equation}
+
+where $\oplus$ denotes sequence concatenation. Each input
+element may represent a single character or a combination
+of characters, depending on the mapping strategy.
+
+The main advantages of rule-based transliteration are:
+
+\begin{itemize}
+    \item Simplicity of implementation and interpretation.
+    \item Low computational requirements.
+    \item No requirement for model training.
+    \item Deterministic and reproducible predictions.
+\end{itemize}
+
+However, fixed mapping rules have limited ability to
+resolve contextual ambiguities, handle spelling variations,
+and determine the appropriate representation of vowels.
+
+Despite these limitations, rule-based transliteration
+provides a useful baseline against which more complex
+neural approaches can be evaluated.
+
+\subsection{Neural Transliteration}
+
+Neural transliteration is a data-driven approach that
+uses artificial neural networks to learn correspondences
+between source and target writing systems directly from
+parallel textual data.
+
+Unlike rule-based methods, neural models do not require
+explicitly defined character correspondences. Instead,
+they learn these relationships during training by
+processing examples of input sequences and their
+corresponding target representations.
+
+Given an input sequence $X$ and a target sequence $Y$,
+the objective of a neural transliteration model is to
+learn the conditional probability distribution:
+
+\begin{equation}
+    P_{\theta}(Y \mid X),
+\end{equation}
+
+where $\theta$ represents the trainable parameters of
+the model.
+
+During inference, the objective is to generate the most
+probable target sequence:
+
+\begin{equation}
+    \hat{Y} = \arg\max_{Y} P_{\theta}(Y \mid X).
+\end{equation}
+
+Neural transliteration is commonly formulated as a
+sequence-to-sequence learning task, allowing the model
+to process input and output sequences of different lengths.
+
+The main advantages of neural transliteration include:
+
+\begin{itemize}
+    \item Automatic learning of character correspondences.
+    \item Modeling of contextual dependencies.
+    \item Handling of variable-length character mappings.
+    \item Potential generalization to spelling variations.
+\end{itemize}
+
+Nevertheless, neural approaches require sufficient
+training data, greater computational resources, and
+careful model configuration. Their predictions may also
+contain errors when processing rare or unfamiliar
+linguistic patterns.
+
+These differences motivate the comparative evaluation
+of rule-based and neural transliteration approaches
+conducted in this project.
+
+\section{Text Representation}
+
+Neural networks require numerical representations of textual
+data before processing it. In Natural Language Processing,
+text representation generally involves two main steps:
+tokenization, which divides text into discrete units, and
+embedding, which transforms these units into continuous
+numerical vectors.
+
+The choice of text representation is particularly important
+in transliteration tasks, where the relationships between
+individual characters and character combinations play a
+central role in sequence transformation.
+
+\subsection{Character-Level Tokenization}
+
+Character-level tokenization consists of decomposing a text
+sequence into individual characters, where each character
+is treated as an independent token.
+
+Given an input sequence $X$, character-level tokenization
+produces a sequence of tokens:
+
+\begin{equation}
+    X = (x_1, x_2, \ldots, x_n),
+    \qquad x_i \in \mathcal{V},
+\end{equation}
+
+where $n$ is the sequence length and $\mathcal{V}$ represents
+the character vocabulary.
+
+For example, the Arabizi word \textit{wach} is tokenized as:
+
+\begin{equation}
+    \texttt{wach} \rightarrow
+    [\texttt{w}, \texttt{a}, \texttt{c}, \texttt{h}].
+\end{equation}
+
+Each character is then associated with a unique integer
+identifier through a vocabulary mapping. Additional special
+tokens are introduced to facilitate sequence processing:
+
+\begin{itemize}
+    \item \texttt{<PAD>}: represents padding positions in
+    sequences of different lengths.
+
+    \item \texttt{<UNK>}: represents characters that are
+    not present in the vocabulary.
+
+    \item \texttt{<SOS>}: indicates the beginning of a
+    sequence.
+
+    \item \texttt{<EOS>}: indicates the end of a sequence.
+\end{itemize}
+
+Character-level tokenization is particularly suitable for
+Arabizi transliteration because it:
+
+\begin{itemize}
+    \item Preserves fine-grained orthographic information.
+    \item Maintains a relatively small vocabulary.
+    \item Allows the representation of previously unseen
+    words composed of known characters.
+    \item Avoids relying on predefined character combinations
+    or linguistic segmentation rules.
+\end{itemize}
+
+However, character-level tokenization produces longer
+sequences than word-level or subword-level tokenization.
+It also requires the model to learn meaningful character
+combinations, such as \textit{ch} and \textit{gh}, directly
+from the training data.
+
+\subsection{Trainable Character Embeddings}
+
+Although tokenization converts characters into integer
+identifiers, these identifiers do not inherently encode
+linguistic or contextual relationships. Character embeddings
+address this limitation by representing each character as
+a dense vector in a continuous numerical space.
+
+An embedding layer is defined by a trainable matrix:
+
+\begin{equation}
+    E \in \mathbb{R}^{|\mathcal{V}| \times d_e},
+\end{equation}
+
+where $|\mathcal{V}|$ is the vocabulary size and $d_e$
+is the embedding dimension.
+
+For a character $x_i$ associated with an integer identifier
+$k_i$, its embedding is obtained by selecting the
+corresponding row of the embedding matrix:
+
+\begin{equation}
+    \mathbf{e}_i = E[k_i],
+    \qquad \mathbf{e}_i \in \mathbb{R}^{d_e}.
+\end{equation}
+
+Consequently, an input sequence of $n$ characters is
+transformed into a sequence of dense vectors:
+
+\begin{equation}
+    X = (x_1, x_2, \ldots, x_n)
+    \rightarrow
+    (\mathbf{e}_1, \mathbf{e}_2, \ldots, \mathbf{e}_n).
+\end{equation}
+
+The embedding matrix is generally initialized randomly
+and optimized jointly with the other model parameters
+through backpropagation. During training, character
+representations are progressively adjusted to capture
+relationships relevant to the transliteration task.
+
+In a sequence-to-sequence transliteration model, separate
+embedding matrices can be used for the source and target
+writing systems:
+
+\begin{equation}
+    E_{\mathrm{src}} \in
+    \mathbb{R}^{|\mathcal{V}_{\mathrm{src}}| \times d_e},
+    \qquad
+    E_{\mathrm{tgt}} \in
+    \mathbb{R}^{|\mathcal{V}_{\mathrm{tgt}}| \times d_e}.
+\end{equation}
+
+This allows the model to learn distinct representations
+for Arabizi and Arabic characters.
+
+Trainable character embeddings provide a compact and
+task-specific representation of textual sequences.
+Combined with contextual sequence modeling, they enable
+neural transliteration models to learn character
+correspondences without explicitly defining them
+through linguistic rules.
+
+\section{Sequence-to-Sequence Models}
+
+Sequence-to-sequence (Seq2Seq) models are neural architectures
+designed to transform an input sequence into an output sequence,
+where the two sequences may have different lengths. They are
+widely used in Natural Language Processing tasks such as machine
+translation, text summarization, and transliteration.
+
+In Moroccan Arabizi transliteration, a sequence-to-sequence
+model learns to convert a sequence of Latin characters and
+digits into a corresponding sequence of Arabic characters,
+while considering the relationships between characters and
+their surrounding context.
+
+\subsection{Encoder--Decoder Architecture}
+
+The encoder--decoder architecture constitutes the fundamental
+structure of sequence-to-sequence models. It consists of two
+main components:
+
+\begin{itemize}
+    \item \textbf{Encoder:} processes the input sequence and
+    transforms it into an internal representation containing
+    relevant information about the source sequence.
+
+    \item \textbf{Decoder:} generates the target sequence
+    progressively, using the information provided by the
+    encoder and previously generated tokens.
+\end{itemize}
+
+Given an input sequence:
+
+\begin{equation}
+    X = (x_1, x_2, \ldots, x_n),
+\end{equation}
+
+the encoder processes its embedded representations and
+produces a sequence of hidden states:
+
+\begin{equation}
+    h_i = f_{\mathrm{enc}}(\mathbf{e}_i, h_{i-1}),
+\end{equation}
+
+where $\mathbf{e}_i$ represents the embedding of the input
+character $x_i$, and $h_i$ denotes the encoder hidden state
+at position $i$.
+
+In the standard encoder--decoder architecture, the final
+hidden state is used as a fixed-length context vector:
+
+\begin{equation}
+    c = h_n.
+\end{equation}
+
+The decoder uses this representation to generate the
+target sequence:
+
+\begin{equation}
+    Y = (y_1, y_2, \ldots, y_m).
+\end{equation}
+
+The conditional probability of the target sequence is
+factorized as:
+
+\begin{equation}
+    P(Y \mid X) =
+    \prod_{t=1}^{m}
+    P(y_t \mid y_1, \ldots, y_{t-1}, X).
+\end{equation}
+
+This formulation allows the decoder to generate one
+character at a time until an end-of-sequence token
+is produced.
+
+However, compressing the entire input sequence into a
+single fixed-length vector may lead to information loss,
+particularly when processing long sequences. This limitation
+motivates the introduction of attention mechanisms.
+
+
+\subsection{Gated Recurrent Units (GRU)}
+
+The Gated Recurrent Unit (GRU) is a variant of Recurrent
+Neural Networks (RNNs) designed to improve the modeling
+of sequential dependencies.
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.8\textwidth]{report_figures/GRU_LITTERATURE.jpeg}
+    \caption{Illustration of GRU architecture.}
+    \label{fig:GRU_LITTERATURE}
+\end{figure}
+Traditional RNNs update their hidden state using the
+current input and the previous hidden state. However,
+they may encounter difficulties in learning long-term
+dependencies due to the vanishing gradient problem.
+
+GRUs address this limitation through two gating mechanisms:
+
+\begin{itemize}
+    \item \textbf{Update gate:} controls how much information
+    from the previous hidden state should be retained.
+
+    \item \textbf{Reset gate:} controls how much previous
+    information should be considered when computing the
+    candidate hidden state.
+\end{itemize}
+
+Given an input vector $\mathbf{e}_t$ and the previous
+hidden state $h_{t-1}$, the reset and update gates
+are computed as:
+
+\begin{equation}
+    r_t = \sigma(W_r \mathbf{e}_t + U_r h_{t-1} + b_r),
+\end{equation}
+
+\begin{equation}
+    z_t = \sigma(W_z \mathbf{e}_t + U_z h_{t-1} + b_z),
+\end{equation}
+
+where $\sigma$ denotes the sigmoid activation function.
+
+The candidate hidden state is computed as:
+
+\begin{equation}
+    \tilde{h}_t =
+    \tanh(W_h \mathbf{e}_t +
+    U_h(r_t \odot h_{t-1}) + b_h),
+\end{equation}
+
+where $\odot$ represents element-wise multiplication.
+
+Finally, the new hidden state is obtained through a
+weighted combination of the previous hidden state
+and the candidate hidden state:
+
+\begin{equation}
+    h_t = z_t \odot h_{t-1}
+    + (1-z_t) \odot \tilde{h}_t.
+\end{equation}
+
+The matrices $W$ and $U$, together with the bias vectors
+$b$, represent trainable parameters.
+Compared with Long Short-Term Memory (LSTM) networks,
+GRUs have a simpler gating structure and generally
+require fewer trainable parameters for the same hidden
+dimension.
+In character-level transliteration, GRUs allow the model
+to capture sequential dependencies and learn contextual
+relationships between characters, making them a suitable
+choice for the neural models considered in this study.
+
+
+\subsection{Bidirectional Encoding}
+
+A standard recurrent encoder processes the input sequence
+in a single direction, meaning that the hidden representation
+at each position depends only on the current and preceding
+characters.
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.8\textwidth]{report_figures/BIDIRACTIONAL_LITT.png}
+    \caption{Illustration of Bidirectional Encoding architecture.}
+    \label{fig:BIdirectional_LITTERATURE}
+\end{figure}
+Bidirectional encoding extends this approach by processing
+the input sequence in both forward and backward directions
+using two independent recurrent networks.
+
+The forward hidden state is computed as:
+
+\begin{equation}
+    \overrightarrow{h}_i =
+    \mathrm{GRU}_{\mathrm{forward}}
+    (\mathbf{e}_i, \overrightarrow{h}_{i-1}),
+\end{equation}
+
+while the backward hidden state is computed as:
+
+\begin{equation}
+    \overleftarrow{h}_i =
+    \mathrm{GRU}_{\mathrm{backward}}
+    (\mathbf{e}_i, \overleftarrow{h}_{i+1}).
+\end{equation}
+
+The final representation at each position is obtained
+by concatenating the two hidden states:
+
+\begin{equation}
+    h_i =
+    [\overrightarrow{h}_i ;
+    \overleftarrow{h}_i].
+\end{equation}
+
+If each GRU has a hidden dimension $d_h$, the resulting
+bidirectional representation has a dimension of $2d_h$.
+This mechanism allows the encoder to capture information
+from both preceding and subsequent characters.
+Such contextual information is particularly relevant
+to Arabizi transliteration, where the Arabic representation
+of a character may depend on its surrounding characters
+and its position within a word.
+Bidirectional encoding is therefore expected to provide
+richer contextual representations than unidirectional
+encoding, although its effectiveness must be verified
+experimentally.
+
+\subsection{Attention Mechanisms}
+
+Attention mechanisms were introduced to overcome the
+limitations of fixed-length context representations in
+standard sequence-to-sequence models.
+Instead of relying exclusively on the final encoder
+hidden state, attention allows the decoder to access
+all encoder hidden states and dynamically determine
+which input positions are most relevant at each
+generation step.
+
+Let the encoder hidden states be represented as:
+
+\begin{equation}
+    H = (h_1, h_2, \ldots, h_n).
+\end{equation}
+
+At decoding step $t$, an alignment score is computed
+between the previous decoder hidden state $s_{t-1}$
+and each encoder hidden state $h_i$.
+In additive attention, also known as Bahdanau attention,
+this score is defined as:
+
+\begin{equation}
+    e_{t,i} =
+    v_a^{T}
+    \tanh(W_s s_{t-1} + W_h h_i + b_a),
+\end{equation}
+
+where $W_s$, $W_h$, $v_a$, and $b_a$ are trainable
+parameters.
+The alignment scores are normalized using the softmax
+function to obtain attention weights:
+
+\begin{equation}
+    \alpha_{t,i} =
+    \frac{\exp(e_{t,i})}
+    {\sum_{j=1}^{n}\exp(e_{t,j})}.
+\end{equation}
+
+These weights represent the relative importance of
+each encoder position during the current decoding step.
+A dynamic context vector is then computed as a weighted
+sum of the encoder hidden states:
+
+\begin{equation}
+    c_t = \sum_{i=1}^{n} \alpha_{t,i} h_i.
+\end{equation}
+
+The decoder uses this context vector, together with
+its previous hidden state and the embedding of the
+previous target token, to generate the next character.
+Unlike the standard encoder--decoder architecture,
+attention produces a different context vector at each
+decoding step. This allows the model to focus on
+different parts of the input sequence throughout
+the generation process.
+In Arabizi transliteration, attention may help the model
+learn alignments between Latin character combinations
+and their corresponding Arabic representations.
+For example, multiple input characters such as
+\textit{ch} may contribute to the generation of a
+single Arabic character.
+
+The combination of bidirectional encoding and attention
+provides a mechanism for learning contextual character
+representations and flexible source-to-target alignments,
+which are important aspects of neural transliteration.
+
+\section{Related Work}
+
+Al-Badrashiny et al.\ used a character-level finite-state transducer
+to propose Arabic-script forms for Egyptian Arabizi. Their system used
+morphological analysis and a language model to select candidates
+consistent with the Conventional Orthography for Dialectal Arabic
+(CODA)~\cite{albadrashiny2014transliteration}. Shazal et al.\ later
+trained a sequence-to-sequence model that jointly detected Arabizi and
+transliterated it within code-mixed utterances~\cite{shazal2020unified}.
+Both studies use context to resolve competing spellings, through
+candidate ranking in the first case and a learned sequence model in
+the second.
+
+For Moroccan Arabizi, Hajbi et al.\ combined hand-written
+transliteration rules with weighted Levenshtein distance for word-level
+conversion~\cite{hajbi2024rulebased}. In a later study, Hajbi et al.\ used
+a character-level Transformer and a semi-automatically annotated
+dataset~\cite{hajbi2025transformer}. These studies establish rule-based
+and neural approaches for the same dialect. DarijaScript tests
+complete sentences with a deterministic baseline and three recurrent
+architectures on a common split, which lets the study examine both
+character errors and full-sentence matches under the same protocol.
+
+The neural models build on the recurrent encoder--decoder of Cho et
+al.~\cite{cho2014encoder} and the learned source alignment of Bahdanau
+et al.~\cite{bahdanau2015attention}. In the transliteration setting,
+attention gives the decoder access to encoder states at each output
+step, which is useful when several Arabizi characters correspond to
+one Arabic letter. The comparison of M2 and M3 examines the addition
+of this mechanism to a model with a bidirectional encoder.
+
+Outchakoucht and Es-Samaali introduced the Darija Open Dataset
+(DODa)~\cite{outchakoucht2021doda}. Shang et al.\ built on it with
+DODa-10K for the Atlas-Chat project, using paired Arabic- and
+Latin-script Darija to construct bidirectional transliteration
+instructions~\cite{shang2025atlas}. DarijaScript uses the
+Arabizi-to-Arabic direction and complements its held-out evaluation
+with paired variants that preserve the reference while changing
+the input spelling.
+
+
+\chapter{Dataset and Data Preparation}
+
+\section{DODa-10K Dataset Description}
+
+The dataset used in this study is DODa-10K, a parallel
+corpus of Moroccan Darija represented in both Arabizi
+and Arabic script. It provides paired textual sequences
+that can be used to train and evaluate automatic
+transliteration approaches.
+
+The original dataset contains 10,000 sentence pairs
+organized into two columns:
+
+\begin{itemize}
+    \item \texttt{Darija\_latin}: Moroccan Darija sentences
+    written using Latin characters and numerical digits,
+    representing the source sequences.
+
+    \item \texttt{Darija\_arabic}: corresponding Moroccan
+    Darija sentences written in Arabic script, representing
+    the target sequences.
+\end{itemize}
+
+The dataset is available in both CSV and Parquet formats.
+An initial verification confirmed that the two files
+contain identical sentence pairs.
+
+The parallel structure of the corpus makes it suitable
+for supervised sequence-to-sequence learning, where
+the objective is to learn the relationship between
+Arabizi sequences and their corresponding Arabic-script
+representations.
+
+However, the dataset presents several challenges related
+to spelling variability, ambiguous character correspondences,
+and the absence of standardized Moroccan Darija orthography.
+These characteristics make it relevant for evaluating both
+rule-based and neural transliteration approaches.
+
+
+\section{Exploratory Data Analysis}
+
+An exploratory data analysis (EDA) was conducted to
+investigate the statistical and structural characteristics
+of the dataset before preprocessing.
+
+The analysis focuses on three main aspects: general
+dataset statistics, sequence length distributions, and
+character frequency distributions. These aspects provide
+insights into the nature of the transliteration task and
+help motivate the selected text representation and
+sequence modeling approaches.
+The analysis was implemented in a dedicated Jupyter
+notebook using Python, Pandas, NumPy, and Matplotlib
+to ensure reproducibility.
+
+
+\subsection{Dataset Statistics}
+
+Table~\ref{tab:dataset_statistics} summarizes the main
+statistical characteristics of the original dataset.
+Words are defined as whitespace-separated units,
+while characters are counted as Unicode code points,
+including whitespace, punctuation, and combining marks.
+The statistics are computed without prior case or
+punctuation normalization.
+
+\begin{table}[H]
+    \centering
+    \caption{General statistics of the original DODa-10K dataset.}
+    \label{tab:dataset_statistics}
+    \begin{tabular}{lrr}
+        \toprule
+        \textbf{Statistic} & \textbf{Arabizi} & \textbf{Arabic} \\
+        \midrule
+        Number of sentences   & 10,000  & 10,000  \\
+        Missing values        & 0       & 0       \\
+        Empty sentences       & 0       & 0       \\
+        Unique sentences      & 9,835   & 9,796   \\
+        Total words           & 44,374  & 44,354  \\
+        Unique words          & 14,601  & 13,753  \\
+        Total characters      & 261,110 & 243,971 \\
+        Unique characters     & 72      & 92      \\
+        \bottomrule
+    \end{tabular}
+\end{table}
+
+The dataset contains no empty or whitespace-only
+sentences. However, the quality analysis identified
+154 repeated sentence pairs beyond their first
+occurrence.
+Furthermore, 11 distinct Arabizi sentences are
+associated with more than one Arabic representation,
+involving a total of 29 dataset entries. This observation
+illustrates the potential ambiguity of the transliteration
+task, where a single input may have multiple target
+representations.
+The Arabizi portion contains a larger number of unique
+words than its Arabic counterpart, with 14,601 and
+13,753 unique words, respectively. This difference may
+partly reflect the variability of Arabizi spelling
+conventions, although it does not directly measure
+orthographic variability.
+Despite the relatively large number of distinct words,
+both writing systems have a limited number of unique
+characters. This supports the use of character-level
+tokenization, which provides a compact vocabulary
+without requiring predefined word-level representations.
+
+
+\subsection{Sequence Length Distribution}
+
+Sequence length analysis was performed at both the
+character and word levels to investigate the structural
+relationship between source and target sequences.
+
+Table~\ref{tab:sequence_length_statistics} presents
+the main descriptive statistics.
+
+\begin{table}[H]
+    \centering
+    \caption{Character-level and word-level sequence length statistics.}
+    \label{tab:sequence_length_statistics}
+    \small
+    \begin{tabular}{lrrrr}
+        \toprule
+        & \multicolumn{2}{c}{\textbf{Characters}}
+        & \multicolumn{2}{c}{\textbf{Words}} \\
+        \cmidrule(lr){2-3}
+        \cmidrule(lr){4-5}
+        \textbf{Statistic}
+        & \textbf{Arabizi}
+        & \textbf{Arabic}
+        & \textbf{Arabizi}
+        & \textbf{Arabic} \\
+        \midrule
+        Minimum            & 2     & 2     & 1    & 1    \\
+        Maximum            & 147   & 136   & 29   & 29   \\
+        Mean               & 26.11 & 24.40 & 4.44 & 4.44 \\
+        Median             & 22    & 20    & 4    & 4    \\
+        Standard deviation & 16.35 & 15.71 & 2.83 & 2.83 \\
+        95th percentile    & 59    & 56    & 10   & 10   \\
+        \bottomrule
+    \end{tabular}
+\end{table}
+
+\subsubsection{Character-Level Sequence Length}
+
+Figure~\ref{fig:character_length_distribution}
+illustrates the distribution of sentence lengths
+at the character level for both writing systems.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.90\textwidth]
+    {report_figures/character_length_distribution.png}
+    \caption{Character-level sentence length distributions
+    in Arabizi and Arabic script.}
+    \label{fig:character_length_distribution}
+\end{figure}
+
+Both distributions exhibit a right-skewed shape,
+indicating that the dataset consists predominantly
+of relatively short sentences, with a smaller
+proportion of long sequences.
+Arabizi sentences contain an average of 26.11
+characters, compared with 24.40 characters for
+Arabic-script sentences. The average target-to-source
+character length ratio is approximately 0.929,
+indicating that target sequences are generally shorter.
+This difference can partly be explained by
+multi-character representations in Arabizi, where
+combinations such as \textit{ch} and \textit{kh}
+may correspond to individual Arabic characters,
+as well as differences in vowel representation.
+Approximately 95\% of Arabizi sentences contain
+at most 59 characters, while the corresponding
+threshold for Arabic sentences is 56 characters.
+Nevertheless, the longest sequences reach 147
+characters in Arabizi and 136 characters in Arabic.
+This variability motivates the use of flexible
+sequence processing and padding strategies during
+neural model training.
+
+
+\subsubsection{Word-Level Sequence Length}
+
+Figure~\ref{fig:word_length_distribution} presents
+the distribution of sentence lengths measured
+in words.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.90\textwidth]
+    {report_figures/word_length_distribution.png}
+    \caption{Word-level sentence length distributions
+    in Arabizi and Arabic script.}
+    \label{fig:word_length_distribution}
+\end{figure}
+
+The two distributions are nearly identical, with
+an average of approximately 4.44 words per sentence
+and a median of four words in both writing systems.
+Moreover, the 95th percentile corresponds to
+10 words for both source and target sequences.
+The similarity between these distributions is
+consistent with the nature of transliteration,
+which aims to preserve the original linguistic
+content while modifying its written representation.
+Unlike translation, transliteration generally does
+not require substantial changes to sentence structure
+or vocabulary. However, minor differences in word
+segmentation may still occur.
+
+
+\subsubsection{Source--Target Length Correlation}
+
+To investigate the relationship between Arabizi
+and Arabic sequence lengths, the Pearson correlation
+coefficient was calculated using character-level
+sentence lengths.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.80\textwidth]
+    {report_figures/source_target_length_correlation.png}
+    \caption{Relationship between Arabizi and Arabic
+    character-level sequence lengths.}
+    \label{fig:source_target_length_correlation}
+\end{figure}
+
+As illustrated in
+Figure~\ref{fig:source_target_length_correlation},
+the two variables exhibit a strong positive linear
+relationship, with a Pearson correlation coefficient
+of approximately:
+
+\begin{equation}
+    r = 0.994.
+\end{equation}
+
+This result indicates that the length of the target
+sequence is strongly related to the length of its
+corresponding source sequence.
+Although the relationship is highly correlated,
+source and target sequences do not necessarily
+have identical lengths. This supports the use of
+sequence-to-sequence architectures capable of
+generating variable-length outputs.
+The correlation describes the structural relationship
+between sequence lengths, rather than the correctness
+of individual transliteration pairs.
+
+
+\subsection{Character Distribution}
+
+Character frequency analysis was conducted to
+investigate the composition of the dataset and
+identify frequently occurring symbols and character
+combinations.
+This analysis is particularly relevant to
+character-level transliteration, where individual
+characters constitute the fundamental units
+processed by the neural models.
+
+
+\subsubsection{Character Frequency Analysis}
+
+Figure~\ref{fig:arabizi_character_frequency}
+presents the 20 most frequent characters in
+the Arabizi portion of the dataset.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=\textwidth]
+    {report_figures/arabizi_character_frequency.png}
+    \caption{Frequency distribution of the 20 most
+    frequent Arabizi characters.}
+    \label{fig:arabizi_character_frequency}
+\end{figure}
+
+The distribution is non-uniform, with the character
+\textit{a} appearing most frequently, followed by
+whitespace and several common Latin characters,
+including \textit{i}, \textit{h}, \textit{l},
+and \textit{n}.
+The presence of the digit 3 among the most frequent
+characters further illustrates the importance of
+numerical symbols in Moroccan Arabizi.
+Latin letters constitute approximately 79.62\%
+of Arabizi character occurrences, while whitespace,
+numerical symbols, and punctuation represent
+13.17\%, 5.21\%, and 2.00\%, respectively.
+The analysis also identified eight Arabizi characters
+and 26 Arabic characters occurring no more than
+five times in the original corpus.
+Such differences in character frequency may influence
+the learning process, as neural models receive fewer
+training examples for rare characters than for
+frequently occurring ones.
+
+
+\subsubsection{Numerical Character Distribution}
+
+Numerical digits play an important role in Arabizi,
+as they are frequently used to represent Arabic
+sounds without direct Latin equivalents.
+Figure~\ref{fig:arabizi_digit_frequency} illustrates
+the frequency distribution of numerical digits
+in the source sequences.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.85\textwidth]
+    {report_figures/arabizi_digit_frequency.png}
+    \caption{Frequency distribution of numerical
+    digits in Moroccan Arabizi.}
+    \label{fig:arabizi_digit_frequency}
+\end{figure}
+
+A total of 13,614 numerical digits were identified
+in the Arabizi corpus.
+The digit 3 is the most frequent, with 5,403
+occurrences, followed by 7 with 3,326 occurrences
+and 9 with 2,910 occurrences.
+Together, these three digits account for approximately
+85.5\% of all numerical character occurrences.
+In contrast, the Arabic-script portion contains
+only 179 numerical characters.
+This difference highlights the distinctive role
+of numerical symbols in Arabizi and motivates
+their preservation during preprocessing and
+character-level tokenization.
+Removing numerical digits would eliminate
+potentially important phonetic information
+required for accurate transliteration.
+
+
+\subsubsection{Character Bigram Analysis}
+In addition to individual character frequencies,
+a bigram analysis was conducted to identify
+frequently occurring character combinations
+within Arabizi words.
+A character bigram is defined as a sequence of
+two consecutive characters. Bigrams were extracted
+within whitespace-separated words without crossing
+word boundaries.
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=\textwidth]
+    {report_figures/arabizi_bigram_frequency.png}
+    \caption{Frequency distribution of the 15 most
+    frequent within-word Arabizi character bigrams.}
+    \label{fig:arabizi_bigram_frequency}
+\end{figure}
+As shown in Figure~\ref{fig:arabizi_bigram_frequency},
+the most frequent bigram is \textit{ch}, with
+6,714 occurrences, followed by \textit{an} and
+\textit{ha}, with 4,105 and 4,012 occurrences,
+respectively.
+The bigram \textit{kh} is also among the most
+frequent combinations, appearing 2,366 times
+in the corpus.
+The high frequency of combinations such as
+\textit{ch} and \textit{kh} is particularly
+relevant to transliteration because these
+combinations may represent individual Arabic
+characters.
+However, not all frequent bigrams necessarily
+correspond to individual linguistic units.
+Their interpretation depends on the surrounding
+characters and linguistic context.
+
+\section{Data Cleaning and Normalization}
+Data cleaning is an essential preprocessing step
+that aims to improve dataset consistency and reduce
+redundancy before model training.
+The initial quality analysis revealed that the
+original corpus contains 154 repeated sentence
+pairs, despite having no empty or whitespace-only
+entries.
+The existing preprocessing pipeline was applied
+to the original dataset and produced a total
+of 9,845 sentence pairs.
+Table~\ref{tab:data_cleaning} summarizes the
+observed changes in dataset size.
+
+\begin{table}[H]
+    \centering
+    \caption{Dataset size before and after preprocessing.}
+    \label{tab:data_cleaning}
+    \begin{tabular}{lr}
+        \toprule
+        \textbf{Statistic} & \textbf{Sentence pairs} \\
+        \midrule
+        Original dataset             & 10,000 \\
+        Exact duplicate extra rows   & 154    \\
+        Total reduction              & 155    \\
+        Processed dataset            & 9,845  \\
+        Data retention rate          & 98.45\% \\
+        \bottomrule
+    \end{tabular}
+\end{table}
+
+The preprocessing pipeline therefore retains
+98.45\% of the original corpus.
+Reapplying the existing cleaning function during
+the exploratory data analysis produced the same
+number of sentence pairs as the stored processed
+dataset.
+Given the nature of Arabizi transliteration,
+normalization must be performed carefully to avoid
+removing relevant orthographic and phonetic
+information, particularly numerical digits and
+meaningful character combinations.
+The resulting processed corpus constitutes the
+basis for dataset partitioning, vocabulary
+construction, and the subsequent training and
+evaluation of the transliteration approaches.
+
+\section{Dataset Partitioning}
+
+Following data cleaning and normalization, the resulting
+corpus of 9,845 sentence pairs was divided into three
+subsets: training, validation, and testing sets, using
+an approximate 80/10/10 partitioning ratio.
+Each subset serves a distinct purpose:
+
+\begin{itemize}
+    \item \textbf{Training set:} used to construct the
+    character vocabularies and optimize the trainable
+    parameters of the neural models.
+
+    \item \textbf{Validation set:} used to monitor model
+    performance during training, select model checkpoints,
+    and guide hyperparameter selection.
+
+    \item \textbf{Test set:} reserved for the final
+    comparative evaluation of the implemented approaches.
+\end{itemize}
+
+Table~\ref{tab:dataset_partitioning} presents the
+distribution of sentence pairs across the three subsets.
+
+\begin{table}[H]
+    \centering
+    \caption{Distribution of the processed dataset.}
+    \label{tab:dataset_partitioning}
+    \begin{tabular}{lrr}
+        \toprule
+        \textbf{Subset} & \textbf{Sentence pairs}
+        & \textbf{Proportion} \\
+        \midrule
+        Training   & 7,874 & 79.98\% \\
+        Validation & 985   & 10.01\% \\
+        Testing    & 986   & 10.02\% \\
+        \midrule
+        Total      & 9,845 & 100\% \\
+        \bottomrule
+    \end{tabular}
+\end{table}
+
+To ensure a fair comparison, the same fixed dataset
+partitions are used across the evaluated transliteration
+approaches.
+A data leakage analysis was conducted to verify whether
+identical Arabizi sentences or identical sentence pairs
+appear in different subsets.
+
+\begin{table}[H]
+    \centering
+    \caption{Overlap analysis between dataset partitions.}
+    \label{tab:dataset_overlap}
+    \begin{tabular}{lcc}
+        \toprule
+        \textbf{Compared subsets}
+        & \textbf{Identical inputs}
+        & \textbf{Identical pairs} \\
+        \midrule
+        Training--Validation & 0 & 0 \\
+        Training--Testing    & 0 & 0 \\
+        Validation--Testing  & 0 & 0 \\
+        \bottomrule
+    \end{tabular}
+\end{table}
+
+The results indicate that no identical source sentences
+or sentence pairs are shared between the stored subsets.
+This reduces the risk of direct data leakage and supports
+a more reliable evaluation of model generalization.
+The stored partitions are preserved throughout the
+experiments to maintain consistent evaluation conditions.
+
+\section{Character-Level Tokenization}
+
+As introduced in the theoretical background,
+character-level tokenization was selected as the
+common text representation strategy for the neural
+transliteration models.
+A custom character tokenizer was implemented to
+convert Arabizi and Arabic-script sequences into
+numerical representations. Each individual Unicode
+character is treated as an independent token.
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.85\textwidth]
+    {report_figures/character-level-tokenization.png}
+    \caption{character-level-tokenization.}
+    \label{fig:character level tokenization process}
+\end{figure}
+The tokenizer preserves Latin and Arabic characters,
+numerical digits, whitespace, punctuation, and
+combining marks present in the processed sequences.
+
+No predefined character combinations or linguistic
+segmentation rules are applied. Consequently,
+combinations such as \textit{ch} and \textit{kh}
+are represented as separate characters, allowing
+the neural models to learn their relationships
+directly from the training data.
+For example, the Arabizi word \textit{chi} is
+represented as:
+
+\begin{equation}
+    \texttt{chi}
+    \rightarrow
+    [\texttt{c}, \texttt{h}, \texttt{i}].
+\end{equation}
+
+Using the constructed source vocabulary, these
+characters are mapped to their corresponding
+integer identifiers:
+
+\begin{equation}
+    [\texttt{c}, \texttt{h}, \texttt{i}]
+    \rightarrow
+    [51, 56, 57].
+\end{equation}
+
+The tokenizer supports the insertion of special
+tokens to indicate sequence boundaries and handle
+unknown characters.\newline
+It also provides a decoding operation that converts
+numerical sequences back into textual representations.
+An encoding and decoding verification was performed
+on representative sequences from the dataset.
+The original text was successfully reconstructed
+for the tested examples.\newline
+Using the same character-level tokenizer across
+the neural architectures ensures consistent input
+representation and facilitates the analysis of
+architectural differences.
+
+\section{Vocabulary Construction}
+
+Two independent character vocabularies were constructed
+to represent the source and target writing systems.
+The source vocabulary contains characters observed in
+Arabizi sequences, while the target vocabulary contains
+characters observed in Arabic-script sequences.
+
+Both vocabularies were constructed exclusively from
+the training subset to prevent information from the
+validation and testing sets from influencing the
+text representation.
+
+The vocabulary construction process consists of
+extracting all unique characters from the corresponding
+training sequences, sorting them according to their
+Unicode code points, and assigning a unique integer
+identifier to each character.
+
+Four special tokens are placed at the beginning
+of each vocabulary, as presented in
+Table~\ref{tab:special_tokens}.
+
+\begin{table}[H]
+    \centering
+    \caption{Special tokens used by the character tokenizer.}
+    \label{tab:special_tokens}
+    \begin{tabular}{lcl}
+        \toprule
+        \textbf{Token} & \textbf{ID} & \textbf{Description} \\
+        \midrule
+        \texttt{<pad>} & 0 & Padding token \\
+        \texttt{<unk>} & 1 & Unknown character \\
+        \texttt{<bos>} & 2 & Beginning of sequence \\
+        \texttt{<eos>} & 3 & End of sequence \\
+        \bottomrule
+    \end{tabular}
+\end{table}
+
+The resulting vocabulary sizes are presented in
+Table~\ref{tab:vocabulary_sizes}.
+
+\begin{table}[H]
+    \centering
+    \caption{Source and target character vocabulary sizes.}
+    \label{tab:vocabulary_sizes}
+    \begin{tabular}{lrr}
+        \toprule
+        \textbf{Statistic}
+        & \textbf{Source}
+        & \textbf{Target} \\
+        \midrule
+        Unique training characters & 72 & 88 \\
+        Special tokens             & 4  & 4  \\
+        \midrule
+        Total vocabulary size      & 76 & 92 \\
+        \bottomrule
+    \end{tabular}
+\end{table}
+
+A vocabulary verification was conducted to confirm
+that the saved vocabularies correspond exactly to
+the characters extracted from the training subset,
+together with the four special tokens.
+
+The analysis also revealed that all source characters
+observed in the validation and testing sets are
+present in the source training vocabulary.
+
+However, two previously unseen target characters
+were identified in the validation set and two
+additional characters in the testing set. These
+characters are not directly represented in the
+target vocabulary, introducing a minor limitation
+for neural transliteration.
+
+The constructed vocabularies are serialized in JSON
+format and stored separately as
+\texttt{source\_vocab.json} and
+\texttt{target\_vocab.json}.
+
+This ensures that the same character-to-index
+mappings are consistently used during training,
+validation, testing, and inference.
+
+\section{Sequence Encoding, Padding and Batching}
+
+Following tokenization and vocabulary construction,
+each sentence pair is converted into two sequences
+of integer identifiers representing the source
+and target characters.
+These numerical sequences constitute the input
+representation used during neural model training.
+\subsection{Sequence Encoding}
+
+Given a source sentence containing $n$ characters,
+the tokenizer converts it into a numerical sequence:
+
+\begin{equation}
+    X_{\mathrm{enc}} =
+    (k_1, k_2, \ldots, k_n, k_{\mathrm{EOS}}),
+\end{equation}
+
+where $k_i$ represents the vocabulary identifier
+associated with the character at position $i$,
+and $k_{\mathrm{EOS}}$ indicates the end of the
+source sequence.
+The target sentence is similarly converted using
+the independent target vocabulary.
+The special tokens allow sequence boundaries and
+padding positions to be distinguished from ordinary
+characters.
+\subsection{Dynamic Padding}
+Since sentences have different lengths, they cannot be directly combined into a rectangular tensor
+without adjusting their dimensions.
+Dynamic padding is applied to extend shorter
+sequences to the length of the longest sequence
+within the corresponding batch.
+Given a batch of $B$ sequences with lengths
+$l_1, l_2, \ldots, l_B$, the padded sequence
+length is defined as:
+
+\begin{equation}
+    L_{\max} = \max_{1 \leq i \leq B} l_i.
+\end{equation}
+
+Each sequence is extended by appending the padding
+token, whose identifier is 0, until its length
+reaches $L_{\max}$.
+Source and target sequences are padded independently,
+allowing their maximum lengths to differ.
+Compared with fixed-length padding, dynamic padding
+reduces unnecessary padding positions and improves
+computational efficiency, particularly when sentence
+lengths vary considerably.
+\subsection{Batch Construction}
+The encoded sentence pairs are organized into
+mini-batches using the PyTorch DataLoader.
+A batch size of 32 was used in the audited training
+configuration, with shuffling enabled for the
+training subset.
+The resulting source and target tensors have
+the following general dimensions:
+
+\begin{equation}
+    X_{\mathrm{batch}}
+    \in \mathbb{N}_0^{B \times L_{\mathrm{src}}},
+\end{equation}
+
+\begin{equation}
+    Y_{\mathrm{batch}}
+    \in \mathbb{N}_0^{B \times L_{\mathrm{tgt}}},
+\end{equation}
+where $B$ denotes the batch size,
+$L_{\mathrm{src}}$ represents the maximum source
+sequence length, and $L_{\mathrm{tgt}}$ represents
+the maximum target sequence length within the batch.
+An actual training batch was extracted to verify
+the batching procedure.
+\begin{table}[H]
+    \centering
+    \caption{Tensor dimensions of an extracted training batch.}
+    \label{tab:batch_dimensions}
+    \begin{tabular}{lcc}
+        \toprule
+        \textbf{Tensor}
+        & \textbf{Dimensions}
+        & \textbf{Description} \\
+        \midrule
+        Source batch & $(32,68)$ & Arabizi sequences \\
+        Target batch & $(32,65)$ & Arabic sequences \\
+        \bottomrule
+    \end{tabular}
+\end{table}
+The different source and target dimensions illustrate
+the variable-length nature of the transliteration
+task.
+These padded numerical tensors are subsequently
+processed by the embedding layers of the neural
+sequence-to-sequence models.
+
+\chapter{Methodology and Model Architectures}
+
+\section{Comparative Study Framework}
+
+This study adopts a comparative experimental methodology
+to evaluate different approaches for automatic Moroccan
+Darija transliteration from Arabizi to Arabic script.
+
+Three models of increasing architectural complexity
+are considered:
+
+\begin{itemize}
+    \item \textbf{M0: Rule-Based Character Mapping},
+    a deterministic baseline relying on predefined
+    character correspondences.
+
+    \item \textbf{M1: GRU Encoder--Decoder},
+    a recurrent neural baseline based on a
+    unidirectional encoder--decoder architecture.
+
+    \item \textbf{M2: Bidirectional GRU with Attention},
+    a neural architecture incorporating bidirectional
+    contextual encoding and additive attention.
+\end{itemize}
+
+All models follow a common evaluation protocol using
+the same dataset partitions and evaluation metrics.
+
+The neural architectures additionally share the same
+character-level tokenization strategy, source and target
+vocabularies, and embedding dimension.
+
+The comparative study investigates transliteration
+accuracy, robustness to spelling variations, and
+architectural complexity.
+
+Figure~\ref{fig:comparative_framework} summarizes
+the adopted experimental methodology.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.95\textwidth]
+    {report_figures/comparative-framework.png}
+    \caption{Overview of the comparative study framework.}
+    \label{fig:comparative_framework}
+\end{figure}
+
+\section{Rule-Based Character Mapping (M0)}
+
+\subsection{General Principle}
+
+The first approach considered in this study is a 
+deterministic rule-based transliteration model that 
+converts Moroccan Arabizi into Arabic script using 
+a predefined mapping dictionary.
+
+Unlike neural approaches, this model does not require 
+training, learned parameters, or parameter optimization. 
+It directly replaces recognized Arabizi character 
+sequences with their corresponding Arabic representations.
+
+This approach serves as a reference baseline (M0) 
+for assessing the effectiveness of neural 
+transliteration models.
+
+Its main limitation is that character correspondences 
+are fixed and independent of their linguistic context, 
+making it difficult to resolve ambiguous mappings 
+and spelling variations.
+
+
+\subsection{Character Mapping Strategy}
+
+The implemented mapping dictionary contains 44 entries, 
+distributed across three main categories:
+
+\begin{itemize}
+    \item \textbf{Individual Latin letters:} 26 entries 
+    representing the Latin alphabet.
+
+    \item \textbf{Numerical digits:} 7 entries representing 
+    Arabic sounds that lack direct equivalents in the 
+    Latin alphabet.
+
+    \item \textbf{Digraphs:} 11 entries representing 
+    combinations of two consecutive Latin characters.
+\end{itemize}
+
+The mapping supports different types of transformations, 
+including one-to-one, many-to-one, and one-to-many 
+character correspondences, as well as character deletion.
+
+Multi-character mappings are prioritized over individual 
+characters. For example, the sequence \texttt{ch} is 
+processed as a single mapping unit rather than as two 
+independent characters.
+
+Similarly, the sequence \texttt{ee} produces an Arabic 
+character, whereas an isolated \texttt{e} is mapped 
+to an empty string.
+
+All input characters are converted to lowercase before 
+processing. Unmapped characters, including whitespace, 
+punctuation, and unsupported numerical digits, are 
+preserved.
+
+Table~\ref{tab:mapping_categories} summarizes the 
+composition of the implemented dictionary.
+
+\begin{table}[H]
+    \centering
+    \caption{Composition of the rule-based mapping dictionary.}
+    \label{tab:mapping_categories}
+    \begin{tabular}{lcc}
+        \toprule
+        \textbf{Category} & \textbf{Entries} 
+        & \textbf{Examples} \\
+        \midrule
+        Latin letters & 26 & a, b, g, h \\
+        Numerical digits & 7 & 3, 7, 9 \\
+        Digraphs & 11 & ch, kh, gh, ou \\
+        \midrule
+        \textbf{Total} & \textbf{44} & -- \\
+        \bottomrule
+    \end{tabular}
+\end{table}
+
+
+\subsection{Transliteration Process}
+
+The transliteration algorithm follows a greedy 
+longest-match strategy, processing the input sequence 
+from left to right.
+
+The process consists of the following steps:
+
+\begin{enumerate}
+    \item Convert the input sequence to lowercase.
+
+    \item Sort the mapping dictionary keys in descending 
+    order of length.
+
+    \item Initialize an empty output sequence and a 
+    scanning index at the beginning of the input.
+
+    \item At the current position, search for the 
+    longest matching dictionary key.
+
+    \item If a match is found, append its corresponding 
+    Arabic representation to the output and advance 
+    the index by the length of the matched key.
+
+    \item If no match is found, preserve the current 
+    character and advance the index by one.
+
+    \item Repeat the procedure until the entire input 
+    sequence has been processed, then concatenate 
+    the generated output.
+\end{enumerate}
+
+Figure~\ref{fig:rule_based_pipeline} illustrates the 
+transliteration process using a representative example 
+from the implemented model.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.9\textwidth]
+    {report_figures/rule_based_pipeline.png}
+    \caption{Rule-based transliteration using the 
+    greedy longest-match strategy.}
+    \label{fig:rule_based_pipeline}
+\end{figure}
+
+The algorithm performs deterministic transformations 
+without considering word-level or sentence-level context. 
+Although this makes the approach computationally 
+inexpensive and interpretable, its fixed rules limit 
+its ability to handle orthographic variability and 
+context-dependent character correspondences.
+
+These limitations motivate the investigation of 
+neural sequence-to-sequence approaches.
+
+\section{GRU Encoder--Decoder (M1)}
+
+\subsection{Overall Architecture}
+
+The second approach considered in this study is a
+character-level sequence-to-sequence model based on
+Gated Recurrent Units (GRUs). It serves as the neural
+baseline for evaluating learning-based transliteration.
+
+Unlike the rule-based model, M1 learns character
+correspondences and sequential dependencies directly
+from the parallel training corpus.
+
+The implemented architecture consists of five main
+components:
+
+\begin{itemize}
+    \item A source character embedding layer.
+    \item A two-layer unidirectional GRU encoder.
+    \item A target character embedding layer.
+    \item A two-layer unidirectional GRU decoder.
+    \item A linear output projection layer.
+\end{itemize}
+
+The encoder processes the input Arabizi sequence and
+compresses its information into a fixed-size hidden
+representation. This representation directly initializes
+the decoder, which generates the corresponding
+Arabic-script sequence.
+
+Table~\ref{tab:m1_configuration} summarizes the
+architectural configuration of M1.
+
+\begin{table}[H]
+    \centering
+    \caption{Architectural configuration of the GRU
+    encoder--decoder model.}
+    \label{tab:m1_configuration}
+    \begin{tabular}{lc}
+        \toprule
+        \textbf{Parameter} & \textbf{Value} \\
+        \midrule
+        Source vocabulary size & 76 \\
+        Target vocabulary size & 92 \\
+        Embedding dimension & 64 \\
+        Encoder hidden size & 256 \\
+        Decoder hidden size & 256 \\
+        Encoder layers & 2 \\
+        Decoder layers & 2 \\
+        Encoder direction & Unidirectional \\
+        Embedding dropout & 0.1 \\
+        Recurrent dropout & 0.0 \\
+        Trainable parameters & 1,318,492 \\
+        \bottomrule
+    \end{tabular}
+\end{table}
+
+Figure~\ref{fig:m1_architecture} illustrates the
+overall architecture and information flow between
+the encoder and decoder.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=\textwidth]
+    {report_figures/m1_gru_architecture.png}
+    \caption{Overall architecture of the GRU
+    encoder--decoder model (M1).}
+    \label{fig:m1_architecture}
+\end{figure}
+
+Throughout the following subsections, $B$ denotes
+the batch size, $S$ the padded source sequence length,
+and $T$ the decoder input sequence length.
+
+\subsection{Character Embedding Layers}
+
+The model uses two independent trainable embedding
+layers to represent source and target characters.
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.8\textwidth]{report_figures/m1_character_embeddings.png}
+    \caption{Illustration of Character embedding lookup.}
+    \label{fig:m1_character_embeddings}
+\end{figure}
+Each character identifier is mapped to a dense
+64-dimensional vector. Considering the vocabulary
+sizes established during data preparation, the
+embedding matrices are defined as:
+
+\begin{equation}
+    E_{\mathrm{src}} \in \mathbb{R}^{76 \times 64},
+    \qquad
+    E_{\mathrm{tgt}} \in \mathbb{R}^{92 \times 64}.
+\end{equation}
+
+The source embedding layer transforms the input
+Arabizi token identifiers according to:
+
+\begin{equation}
+    (B,S) \rightarrow (B,S,64).
+\end{equation}
+
+Similarly, the target embedding layer transforms
+the decoder input identifiers according to:
+
+\begin{equation}
+    (B,T) \rightarrow (B,T,64).
+\end{equation}
+
+Both embedding matrices are initialized using
+PyTorch's default initialization strategy, without
+relying on pretrained representations.
+
+The padding token, whose identifier is zero, is
+associated with a zero vector that does not receive
+embedding gradients.
+
+A dropout rate of 0.1 is applied after embedding
+lookup during training to reduce overfitting.
+This operation is disabled during evaluation
+and inference.
+
+The embedding parameters are optimized jointly
+with the remaining model parameters, allowing
+the representations to adapt specifically to
+the transliteration task.
+
+Together, the source and target embedding layers
+contain:
+
+\begin{equation}
+    N_{\mathrm{emb}} =
+    (76 + 92) \times 64 = 10,752
+\end{equation}
+
+parameters, including the padding rows.
+
+\subsection{GRU Encoder}
+
+The encoder consists of two stacked unidirectional
+GRU layers, each with a hidden dimension of 256.
+
+It receives the embedded source sequence:
+
+\begin{equation}
+    X_{\mathrm{emb}} \in
+    \mathbb{R}^{B \times S \times 64}.
+\end{equation}
+
+Since source sequences have variable lengths,
+sequence packing is applied before recurrent
+processing.
+
+The effective length of each source sequence is
+computed by counting its non-padding tokens,
+including the end-of-sequence token.
+
+PyTorch's \texttt{pack\_padded\_sequence} function
+is used to prevent padded positions from being
+processed by the recurrent layers.
+
+The encoder processes the input sequence from
+left to right. At each time step, the hidden
+representation produced by the first GRU layer
+is provided to the second GRU layer.
+
+After processing the complete source sequence,
+the encoder produces a final hidden-state tensor:
+
+\begin{equation}
+    H_{\mathrm{enc}} \in
+    \mathbb{R}^{2 \times B \times 256}.
+\end{equation}
+
+The first dimension corresponds to the two
+recurrent layers, with each layer providing
+a 256-dimensional final representation for
+each sequence in the batch.
+
+Only the final hidden states are retained and
+transferred to the decoder. The intermediate
+encoder outputs are not used during decoding.
+
+The decoder hidden states are initialized directly
+from the corresponding encoder hidden states:
+
+\begin{equation}
+    H_{\mathrm{dec}}^{(0)} = H_{\mathrm{enc}}.
+\end{equation}
+
+Although this approach provides a compact
+representation of the input sequence, compressing
+the entire source into fixed-size hidden states
+may constitute an information bottleneck,
+particularly for longer sequences.
+
+\subsection{GRU Decoder}
+
+The decoder consists of two stacked unidirectional
+GRU layers with a hidden dimension of 256.
+
+Its objective is to generate the corresponding
+Arabic-script sequence using the source representation
+provided by the encoder.
+
+\subsubsection{Decoding During Training}
+
+During training, the model uses teacher forcing,
+where the ground-truth previous target token is
+provided as input at each decoding step.
+
+Given a target sequence containing the beginning
+and end-of-sequence tokens:
+
+\begin{equation}
+    Y = (\mathrm{BOS}, y_1, y_2, \ldots,
+    y_m, \mathrm{EOS}),
+\end{equation}
+
+the decoder input sequence is constructed as:
+
+\begin{equation}
+    Y_{\mathrm{in}} =
+    (\mathrm{BOS}, y_1, y_2, \ldots, y_m),
+\end{equation}
+
+while the expected output sequence is:
+
+\begin{equation}
+    Y_{\mathrm{out}} =
+    (y_1, y_2, \ldots, y_m, \mathrm{EOS}).
+\end{equation}
+
+The embedded decoder inputs are processed by
+the recurrent layers, producing an output tensor:
+
+\begin{equation}
+    O_{\mathrm{dec}} \in
+    \mathbb{R}^{B \times T \times 256}.
+\end{equation}
+
+A linear projection transforms each decoder
+output into logits over the target vocabulary:
+
+\begin{equation}
+    z_t = W_o o_t + b_o,
+\end{equation}
+
+where
+
+\begin{equation}
+    W_o \in \mathbb{R}^{92 \times 256},
+    \qquad
+    b_o \in \mathbb{R}^{92}.
+\end{equation}
+
+The resulting logits have dimensions:
+
+\begin{equation}
+    Z \in \mathbb{R}^{B \times T \times 92}.
+\end{equation}
+
+These logits are used to compute the training
+loss, excluding positions corresponding to
+padding tokens.
+
+\subsubsection{Decoding During Inference}
+
+During inference, the ground-truth target sequence
+is unavailable. The decoder therefore generates
+the output autoregressively using greedy decoding.
+
+The generation process begins with the
+beginning-of-sequence token. At each decoding
+step, the character with the highest predicted
+logit is selected:
+
+\begin{equation}
+    \hat{y}_t =
+    \operatorname*{arg\,max}_{k \in \{0,\ldots,91\}}
+    z_{t,k}.
+\end{equation}
+
+The predicted token is subsequently provided
+as input to the next decoding step.
+
+This process continues until all sequences in
+the batch have generated the end-of-sequence
+token or the maximum generation limit of
+150 tokens is reached.
+
+Sequences that terminate earlier are padded
+during subsequent decoding steps.
+
+Finally, the generated token identifiers are
+converted into Arabic-script text using the
+target character tokenizer.
+
+A limitation of this autoregressive strategy
+is that an incorrect prediction may influence
+subsequent decoding steps, leading to error
+propagation throughout the generated sequence.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.95\textwidth]
+    {report_figures/m1_decoding_strategies.png}
+    \caption{Comparison between teacher forcing during
+    training and greedy decoding during inference.}
+    \label{fig:m1_decoding_strategies}
+\end{figure}
+
+\section{Bidirectional GRU Encoder--Decoder (M2)}
+
+\subsection{Overall Architecture}
+
+The third model considered in this study extends the
+standard GRU encoder--decoder architecture (M1) by
+introducing a bidirectional encoder.
+
+The objective is to investigate the contribution of
+bidirectional contextual encoding to Moroccan Arabizi
+transliteration independently of attention mechanisms.
+
+The architecture retains the character embedding layers,
+unidirectional GRU decoder, and output projection
+introduced in M1. However, two architectural changes
+are introduced:
+
+\begin{itemize}
+    \item A bidirectional GRU encoder that processes
+    the source sequence in both directions.
+
+    \item An encoder-to-decoder bridge that transforms
+    the bidirectional hidden states into compatible
+    decoder initial states.
+\end{itemize}
+
+Table~\ref{tab:m2_configuration} summarizes the
+architectural configuration of M2.
+
+\begin{table}[H]
+    \centering
+    \caption{Architectural configuration of the
+    bidirectional GRU encoder--decoder model.}
+    \label{tab:m2_configuration}
+    \begin{tabular}{lc}
+        \toprule
+        \textbf{Parameter} & \textbf{Value} \\
+        \midrule
+        Source vocabulary size & 76 \\
+        Target vocabulary size & 92 \\
+        Embedding dimension & 64 \\
+        Encoder hidden size per direction & 128 \\
+        Encoder output dimension & 256 \\
+        Decoder hidden size & 128 \\
+        Encoder layers & 2 \\
+        Decoder layers & 2 \\
+        Encoder direction & Bidirectional \\
+        Decoder direction & Unidirectional \\
+        Embedding dropout & 0.1 \\
+        Recurrent dropout & 0.0 \\
+        Attention mechanism & No \\
+        \bottomrule
+    \end{tabular}
+\end{table}
+
+Figure~\ref{fig:m2_architecture} illustrates the
+overall architecture and information flow between
+the bidirectional encoder and the decoder.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=\textwidth]
+    {report_figures/m2_bigru_architecture.png}
+    \caption{Overall architecture of the bidirectional
+    GRU encoder--decoder model (M2).}
+    \label{fig:m2_architecture}
+\end{figure}
+
+\subsection{Bidirectional GRU Encoder}
+
+Unlike M1, which processes the source sequence in
+a single direction, M2 employs a bidirectional GRU
+to capture contextual dependencies from both sides
+of the input sequence.
+
+The encoder consists of two stacked bidirectional
+GRU layers, each with a hidden dimension of 128
+per direction.
+
+The embedded source sequence is represented as:
+
+\begin{equation}
+    X_{\mathrm{emb}} \in
+    \mathbb{R}^{B \times S \times 64}.
+\end{equation}
+
+At each position $t$, the forward GRU processes
+the sequence from left to right, while the backward
+GRU processes it from right to left:
+
+\begin{align}
+    \overrightarrow{h}_t &=
+    \mathrm{GRU}_f(x_t,\overrightarrow{h}_{t-1}), \\
+    \overleftarrow{h}_t &=
+    \mathrm{GRU}_b(x_t,\overleftarrow{h}_{t+1}).
+\end{align}
+
+The directional representations are concatenated
+to obtain a contextual representation:
+
+\begin{equation}
+    h_t =
+    [\overrightarrow{h}_t;\overleftarrow{h}_t]
+    \in \mathbb{R}^{256}.
+\end{equation}
+
+As in M1, sequence packing is applied to prevent
+padding positions from being processed by the
+recurrent layers.
+
+After processing the complete source sequence,
+the encoder produces a final hidden-state tensor:
+
+\begin{equation}
+    H_{\mathrm{enc}} \in
+    \mathbb{R}^{4 \times B \times 128}.
+\end{equation}
+
+The first dimension corresponds to the two recurrent
+layers and their two processing directions.
+
+Only the final hidden states are retained for
+decoder initialization. The intermediate encoder
+outputs are not used during decoding.
+
+Bidirectional encoding provides a richer contextual
+representation of the source sequence, which may
+help resolve ambiguous character correspondences
+and spelling variations in Moroccan Arabizi.
+
+\subsection{Encoder-to-Decoder Bridge}
+
+The bidirectional encoder produces two final hidden
+states per recurrent layer, whereas the unidirectional
+decoder requires only one.
+
+An encoder-to-decoder bridge is therefore introduced
+to transform the encoder representations into
+compatible decoder initial states.
+
+For each recurrent layer $l$, the final forward
+and backward hidden states are concatenated:
+
+\begin{equation}
+    c^{(l)} =
+    [\overrightarrow{h}^{(l)};
+    \overleftarrow{h}^{(l)}]
+    \in \mathbb{R}^{256}.
+\end{equation}
+
+The concatenation operation transforms the encoder
+hidden-state tensor as follows:
+
+\begin{equation}
+    (4,B,128) \rightarrow (2,B,256).
+\end{equation}
+
+A trainable linear projection followed by a
+hyperbolic tangent activation transforms each
+concatenated representation into a 128-dimensional
+decoder hidden state:
+
+\begin{equation}
+    h_{\mathrm{dec},0}^{(l)}
+    =
+    \tanh(W_b c^{(l)} + b_b),
+\end{equation}
+
+where:
+
+\begin{equation}
+    W_b \in \mathbb{R}^{128 \times 256},
+    \qquad
+    b_b \in \mathbb{R}^{128}.
+\end{equation}
+
+The resulting hidden-state tensor is defined as:
+
+\begin{equation}
+    H_{\mathrm{dec}}^{(0)}
+    \in \mathbb{R}^{2 \times B \times 128}.
+\end{equation}
+
+Each transformed hidden state initializes the
+corresponding recurrent layer of the decoder.
+
+Figure~\ref{fig:m2_bridge} illustrates the
+transformation performed by the bridge.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.9\textwidth]
+    {report_figures/m2_encoder_decoder_bridge.png}
+    \caption{Transformation of bidirectional encoder
+    hidden states into unidirectional decoder
+    initial states.}
+    \label{fig:m2_bridge}
+\end{figure}
+
+\subsection{GRU Decoder}
+
+The decoder follows the same unidirectional GRU
+architecture introduced in M1, consisting of two
+stacked recurrent layers with a hidden dimension
+of 128.
+
+The main difference lies in its initialization.
+Instead of directly receiving the encoder hidden
+states, the decoder receives the transformed
+representations produced by the encoder-to-decoder
+bridge.
+
+During training, the embedded target sequence is
+processed using teacher forcing. The decoder
+receives the target character embeddings:
+
+\begin{equation}
+    Y_{\mathrm{emb}} \in
+    \mathbb{R}^{B \times T \times 64}.
+\end{equation}
+
+The recurrent layers produce an output tensor:
+
+\begin{equation}
+    O_{\mathrm{dec}} \in
+    \mathbb{R}^{B \times T \times 128}.
+\end{equation}
+
+A linear projection maps each decoder output to
+logits over the target vocabulary:
+
+\begin{equation}
+    z_t = W_o o_t + b_o,
+\end{equation}
+
+where:
+
+\begin{equation}
+    W_o \in \mathbb{R}^{92 \times 128},
+    \qquad
+    b_o \in \mathbb{R}^{92}.
+\end{equation}
+
+The resulting logits have dimensions:
+
+\begin{equation}
+    Z \in \mathbb{R}^{B \times T \times 92}.
+\end{equation}
+
+During inference, the model follows the same
+autoregressive greedy decoding strategy as M1,
+with a maximum generation length of 150 tokens.
+
+Although bidirectional encoding provides a richer
+source representation, the decoder still relies
+exclusively on the fixed-size hidden states
+provided during initialization.
+
+This limitation motivates the introduction of
+an attention mechanism in M3, allowing the decoder
+to dynamically access the encoder representations
+throughout the generation process.
+
+
+\section{Bidirectional GRU with Attention (M3)}
+
+\subsection{Overall Architecture}
+
+The fourth model considered in this study extends
+the bidirectional GRU encoder--decoder architecture
+(M2) by incorporating an additive attention mechanism.
+
+The objective is to overcome the limitation of
+compressing the entire source sequence into fixed-size
+hidden states by allowing the decoder to dynamically
+access the encoder representations at each generation
+step.
+
+The architecture retains the character embedding
+layers, bidirectional GRU encoder, and encoder-to-decoder
+bridge introduced in M2.
+
+However, two main modifications are introduced:
+
+\begin{itemize}
+    \item An additive attention mechanism that computes
+    a context vector from the encoder outputs at each
+    decoding step.
+
+    \item An attention-based decoder that incorporates
+    the context vector into recurrent processing and
+    output prediction.
+\end{itemize}
+
+Unlike M2, which retains only the final encoder hidden
+states, M3 also preserves the contextual representations
+produced at each source position.
+
+These representations form the following tensor:
+
+\begin{equation}
+    H_{\mathrm{enc}} \in
+    \mathbb{R}^{B \times S \times 256}.
+\end{equation}
+
+Table~\ref{tab:m3_configuration} summarizes the
+architectural configuration of M3.
+
+\begin{table}[H]
+    \centering
+    \caption{Architectural configuration of the
+    bidirectional GRU with attention model.}
+    \label{tab:m3_configuration}
+    \begin{tabular}{lc}
+        \toprule
+        \textbf{Parameter} & \textbf{Value} \\
+        \midrule
+        Source vocabulary size & 76 \\
+        Target vocabulary size & 92 \\
+        Embedding dimension & 64 \\
+        Encoder hidden size per direction & 128 \\
+        Encoder output dimension & 256 \\
+        Decoder hidden size & 128 \\
+        Encoder layers & 2 \\
+        Decoder layers & 2 \\
+        Encoder direction & Bidirectional \\
+        Decoder direction & Unidirectional \\
+        Attention type & Additive \\
+        Attention hidden dimension & 128 \\
+        Context vector dimension & 256 \\
+        Embedding dropout & 0.1 \\
+        Recurrent dropout & 0.0 \\
+        Trainable parameters & 845,660 \\
+        \bottomrule
+    \end{tabular}
+\end{table}
+
+Figure~\ref{fig:m3_architecture} illustrates the
+overall architecture and the information flow
+between its components.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=\textwidth]
+    {report_figures/m3_bigru_attention_architecture.png}
+    \caption{Overall architecture of the bidirectional
+    GRU with additive attention model (M3).}
+    \label{fig:m3_architecture}
+\end{figure}
+
+\subsection{Additive Attention Mechanism}
+
+The implemented model uses an additive attention
+mechanism inspired by Bahdanau attention.
+
+At each decoding step, the mechanism evaluates the
+relevance of each encoder representation with respect
+to the previous decoder hidden state.
+
+Let $h_i \in \mathbb{R}^{256}$ denote the encoder
+representation at source position $i$, and let
+$s_{t-1} \in \mathbb{R}^{128}$ denote the previous
+hidden state of the top decoder layer.
+
+The attention alignment score is computed as:
+
+\begin{equation}
+    e_{t,i} =
+    v_a^\top \tanh
+    \left(W_h h_i + W_s s_{t-1}\right),
+\end{equation}
+
+where the trainable attention parameters are:
+
+\begin{align}
+    W_h &\in \mathbb{R}^{128 \times 256}, \\
+    W_s &\in \mathbb{R}^{128 \times 128}, \\
+    v_a &\in \mathbb{R}^{128}.
+\end{align}
+
+The implemented attention projections do not
+include bias terms.
+
+To prevent the decoder from attending to padded
+source positions, a padding mask is applied to
+the alignment scores:
+
+\begin{equation}
+    \tilde{e}_{t,i} =
+    \begin{cases}
+        e_{t,i}, & \text{if position } i
+        \text{ is valid}, \\
+        -\infty, & \text{otherwise}.
+    \end{cases}
+\end{equation}
+
+The masked alignment scores are normalized using
+the softmax function:
+
+\begin{equation}
+    \alpha_{t,i} =
+    \frac{\exp(\tilde{e}_{t,i})}
+    {\sum_{j=1}^{S}\exp(\tilde{e}_{t,j})}.
+\end{equation}
+
+The resulting attention weights satisfy:
+
+\begin{equation}
+    \sum_{i=1}^{S}\alpha_{t,i} = 1.
+\end{equation}
+
+A context vector is then computed as the weighted
+sum of the encoder representations:
+
+\begin{equation}
+    c_t = \sum_{i=1}^{S}\alpha_{t,i}h_i,
+    \qquad c_t \in \mathbb{R}^{256}.
+\end{equation}
+
+For a batch of source sequences, the attention
+weights and context vectors have the following
+dimensions:
+
+\begin{align}
+    A_t &\in \mathbb{R}^{B \times S}, \\
+    C_t &\in \mathbb{R}^{B \times 1 \times 256}.
+\end{align}
+
+The context vector is recomputed at every decoding
+step, allowing the model to focus on different
+source positions depending on the character being
+generated.
+
+This mechanism is particularly relevant for Arabizi
+transliteration, where numerical characters,
+digraphs, and ambiguous spellings may require
+different source-to-target alignments.
+
+Figure~\ref{fig:m3_attention} illustrates the
+implemented additive attention mechanism.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.95\textwidth]
+    {report_figures/m3_additive_attention.png}
+    \caption{Computation of the context vector using
+    masked additive attention.}
+    \label{fig:m3_attention}
+\end{figure}
+
+\subsection{Attention-Based Decoder}
+
+The decoder consists of two stacked unidirectional
+GRU layers with a hidden dimension of 128.
+
+As in M2, the decoder hidden states are initialized
+using the encoder-to-decoder bridge. However, M3
+additionally incorporates the attention context
+vector at each decoding step.
+
+\subsubsection{Context-Aware Recurrent Processing}
+
+At decoding step $t$, the previous target token
+is mapped to its character embedding:
+
+\begin{equation}
+    u_t = E_{\mathrm{tgt}}(y_{t-1}),
+    \qquad u_t \in \mathbb{R}^{64}.
+\end{equation}
+
+The attention mechanism computes a context vector
+$c_t$ using the encoder representations and the
+previous top-layer decoder hidden state.
+
+The target embedding and context vector are
+concatenated to form the decoder input:
+
+\begin{equation}
+    d_t = [u_t;c_t]
+    \in \mathbb{R}^{320},
+\end{equation}
+
+where:
+
+\begin{equation}
+    320 = 64 + 256.
+\end{equation}
+
+The resulting vector is processed by the
+unidirectional GRU decoder:
+
+\begin{equation}
+    o_t, H_t =
+    \mathrm{GRU}_{\mathrm{dec}}(d_t,H_{t-1}),
+\end{equation}
+
+where $H_t$ contains the updated hidden states of
+both recurrent layers, and $o_t$ denotes the
+top-layer decoder output.
+
+For a batch of sequences, these tensors have
+the following dimensions:
+
+\begin{align}
+    D_t &\in \mathbb{R}^{B \times 1 \times 320}, \\
+    H_t &\in \mathbb{R}^{2 \times B \times 128}, \\
+    O_t &\in \mathbb{R}^{B \times 1 \times 128}.
+\end{align}
+
+\subsubsection{Context-Aware Output Projection}
+
+Before predicting the next target character,
+the decoder output is concatenated with the
+same attention context vector:
+
+\begin{equation}
+    q_t = [o_t;c_t]
+    \in \mathbb{R}^{384},
+\end{equation}
+
+where:
+
+\begin{equation}
+    384 = 128 + 256.
+\end{equation}
+
+A linear projection transforms this combined
+representation into logits over the target
+vocabulary:
+
+\begin{equation}
+    z_t = W_o q_t + b_o,
+\end{equation}
+
+where:
+
+\begin{equation}
+    W_o \in \mathbb{R}^{92 \times 384},
+    \qquad
+    b_o \in \mathbb{R}^{92}.
+\end{equation}
+
+The output logits at each decoding step have
+the following dimensions:
+
+\begin{equation}
+    Z_t \in \mathbb{R}^{B \times 92}.
+\end{equation}
+
+Unlike M2, the output prediction therefore
+depends on both the decoder recurrent state
+and the dynamically computed source context.
+
+\subsubsection{Training and Inference}
+
+During training, the decoder uses teacher forcing,
+as introduced in M1. However, the target sequence
+is processed step by step because the attention
+context must be recomputed at each decoding step.
+
+The logits produced at successive steps are
+stacked to obtain the complete output tensor:
+
+\begin{equation}
+    Z \in \mathbb{R}^{B \times T \times 92}.
+\end{equation}
+
+During inference, the decoder generates characters
+autoregressively using greedy decoding. Each
+predicted token becomes the input to the next
+decoding step, and a new attention context is
+computed using the updated decoder hidden state.
+
+Generation continues until all sequences have
+produced the end-of-sequence token or the maximum
+generation length of 150 tokens is reached.
+
+Figure~\ref{fig:m3_decoder} illustrates the
+operations performed during a single decoding step.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.75\textwidth]{report_figures/m3_attention_decoder.png}
+    \caption{Operations in a single decoding step of the M3 attention decoder.}
+    \label{fig:m3_decoder}
+\end{figure}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.75\textwidth]
+    {report_figures/architecture_comparison.png}
+    \caption{Progressive architectural development
+    of the four transliteration models.}
+    \label{fig:architecture_comparison}
+\end{figure}
+
+By providing direct access to the encoder
+representations throughout generation, M3 reduces
+the dependence on fixed-size initial hidden states.
+
+The comparative evaluation will determine whether
+this architectural modification improves
+transliteration accuracy and robustness to
+orthographic variations.
+
+
+\section{Architecture Comparison}
+
+The four models considered in this study follow a
+progressive architectural development, starting from
+a deterministic rule-based approach and gradually
+introducing neural sequence learning, bidirectional
+encoding, and additive attention.
+
+Table~\ref{tab:architecture_comparison} summarizes
+the main architectural characteristics of each model.
+
+\begin{table}[H]
+    \centering
+    \caption{Comparison of the implemented
+    transliteration architectures.}
+    \label{tab:architecture_comparison}
+    \small
+    \begin{tabular}{lcccc}
+        \toprule
+        \textbf{Characteristic}
+        & \textbf{M0}
+        & \textbf{M1}
+        & \textbf{M2}
+        & \textbf{M3} \\
+        \midrule
+        Approach
+        & Rule-based & Neural & Neural & Neural \\
+
+        Character embeddings
+        & No & Yes & Yes & Yes \\
+
+        Encoder
+        & -- & GRU & BiGRU & BiGRU \\
+
+        Decoder
+        & -- & GRU & GRU & GRU \\
+
+        Bidirectional encoding
+        & No & No & Yes & Yes \\
+
+        Encoder-to-decoder bridge
+        & No & No & Yes & Yes \\
+
+        Additive attention
+        & No & No & No & Yes \\
+
+        Dynamic context vector
+        & No & No & No & Yes \\
+
+        Trainable parameters
+        & No & Yes & Yes & Yes \\
+
+        Decoding strategy
+        & Mapping & Greedy & Greedy & Greedy \\
+        \bottomrule
+    \end{tabular}
+\end{table}
+
+Each architectural transition addresses a specific
+limitation of the preceding model:
+
+\begin{itemize}
+    \item \textbf{M0 to M1:} Replaces predefined
+    character mappings with a trainable sequence-to-sequence
+    architecture capable of learning transliteration
+    patterns from parallel data.
+
+    \item \textbf{M1 to M2:} Introduces bidirectional
+    encoding to capture contextual dependencies from
+    both directions of the source sequence.
+
+    \item \textbf{M2 to M3:} Introduces additive attention
+    to reduce the dependence on fixed-size encoder
+    representations by providing dynamic access to
+    source representations during decoding.
+\end{itemize}
+
+This progressive design provides a structured framework
+for investigating the contribution of each architectural
+modification to Moroccan Arabizi transliteration.
+
+The effectiveness of these modifications will be assessed
+through a common experimental protocol, considering both
+transliteration accuracy and robustness to spelling
+variations, as described in the following chapter.
+
+
+\chapter{Experimental Setup and Evaluation Protocol}
+
+This chapter presents the experimental framework adopted
+to compare the four transliteration models. It describes
+the computational environment, defines the evaluation
+metrics, and introduces the training configuration and
+evaluation protocol used to assess transliteration
+accuracy and robustness to spelling variations.
+
+
+\section{Experimental Environment}
+
+\subsection{Hardware and Software Environment}
+
+The neural models are implemented using PyTorch with
+CUDA-based GPU acceleration. The local computational
+environment available for the project is summarized in
+Table~\ref{tab:experimental_environment}.
+
+\begin{table}[H]
+    \centering
+    \caption{Hardware and software environment.}
+    \label{tab:experimental_environment}
+    \begin{tabular}{ll}
+        \toprule
+        \textbf{Component} & \textbf{Specification} \\
+        \midrule
+        Operating system & Ubuntu 22.04 \\
+        Processor & Intel Core i5 (11th generation) \\
+        GPU & NVIDIA GeForce RTX 3060 Laptop \\
+        GPU memory & 6 GB \\
+        RAM & 16 GB \\
+        Programming language & Python \\
+        Deep learning framework & PyTorch \\
+        GPU acceleration & CUDA \\
+        Experimental environment & Jupyter Notebook \\
+        \bottomrule
+    \end{tabular}
+\end{table}
+
+
+\subsection{Reproducibility}
+
+To improve experimental reproducibility and ensure
+consistency across the models, the following measures
+are adopted:
+
+\begin{itemize}
+    \item A fixed random seed of 42 for Python,
+    PyTorch, CUDA, and data loaders.
+
+    \item Identical dataset partitions and character
+    vocabularies across the neural models.
+
+    \item Data shuffling restricted to the training set.
+
+    \item Systematic storage of configurations,
+    checkpoints, training histories, predictions,
+    and evaluation metrics under unique run identifiers.
+\end{itemize}
+
+Since deterministic GPU operations are not explicitly
+enforced and software versions may differ between runs,
+minor numerical differences may occur when reproducing
+the experiments.
+
+
+\section{Evaluation Metrics}
+
+Transliteration performance is assessed using three
+complementary metrics: Character Error Rate (CER),
+Word Error Rate (WER), and Exact Match Accuracy.
+These metrics evaluate predictions at the character,
+word, and sequence levels, respectively.
+
+
+\subsection{Character Error Rate (CER)}
+
+Character Error Rate measures the difference between
+a predicted sequence and its reference using the
+Levenshtein distance at the character level.
+
+The corpus-level CER is defined as:
+
+\begin{equation}
+    \mathrm{CER}
+    =
+    \frac{
+        \sum_{i=1}^{N}(S_i+D_i+I_i)
+    }{
+        \sum_{i=1}^{N}C_i
+    }
+    \times 100,
+\end{equation}
+
+where $S_i$, $D_i$, and $I_i$ denote the number of
+character substitutions, deletions, and insertions,
+respectively, $C_i$ is the reference sequence length,
+and $N$ is the number of evaluated sequences.
+
+Due to its sensitivity to fine-grained orthographic
+errors, CER is adopted as the primary evaluation
+metric and serves as the criterion for learning
+rate scheduling and checkpoint selection.
+
+
+\subsection{Word Error Rate (WER)}
+
+Word Error Rate extends the same edit-distance
+principle to word sequences:
+
+\begin{equation}
+    \mathrm{WER}
+    =
+    \frac{
+        \sum_{i=1}^{N}
+        (S_i^{w}+D_i^{w}+I_i^{w})
+    }{
+        \sum_{i=1}^{N}W_i
+    }
+    \times 100,
+\end{equation}
+
+where $S_i^{w}$, $D_i^{w}$, and $I_i^{w}$ represent
+word-level substitutions, deletions, and insertions,
+respectively, and $W_i$ denotes the number of words
+in the reference sequence.
+
+WER evaluates word-level correctness and the
+preservation of word boundaries, complementing
+the character-level assessment provided by CER.
+
+
+\subsection{Exact Match Accuracy}
+
+Exact Match Accuracy measures the percentage of
+predicted sequences that are identical to their
+corresponding references:
+
+\begin{equation}
+    \mathrm{ExactMatch}
+    =
+    \frac{1}{N}
+    \sum_{i=1}^{N}
+    \mathbb{1}(\hat{Y}_i=Y_i)
+    \times 100,
+\end{equation}
+
+where $\hat{Y}_i$ and $Y_i$ denote the predicted
+and reference sequences, respectively, and
+$\mathbb{1}$ is the indicator function.
+
+This metric provides a strict sequence-level
+evaluation, as a single difference is sufficient
+to invalidate an exact match.
+
+\begin{table}[H]
+    \centering
+    \caption{Summary of the evaluation metrics.}
+    \label{tab:evaluation_metrics}
+    \begin{tabular}{llll}
+        \toprule
+        \textbf{Metric}
+        & \textbf{Level}
+        & \textbf{Objective}
+        & \textbf{Ideal value} \\
+        \midrule
+        CER & Character & Minimize & 0\% \\
+        WER & Word & Minimize & 0\% \\
+        Exact Match & Sequence & Maximize & 100\% \\
+        \bottomrule
+    \end{tabular}
+\end{table}
+
+Due to the absence of standardized Moroccan Darija
+orthography, linguistically acceptable alternatives
+may differ from the reference spelling and therefore
+be penalized by these metrics. This limitation is
+considered during the qualitative analysis.
+
+
+\section{Training Configuration}
+
+The neural models (M1, M2, and M3) follow a common
+supervised training procedure using parallel Arabizi
+and Arabic-script sequences. The rule-based baseline
+(M0) requires no parameter optimization.
+
+
+\subsection{Training Objective and Loss Function}
+
+The training objective is to maximize the conditional
+probability of the reference target sequence given
+the Arabizi input.
+
+This is achieved by minimizing the masked categorical
+cross-entropy loss:
+
+\begin{equation}
+    \mathcal{L}(\theta)
+    =
+    -\frac{
+        \displaystyle
+        \sum_{b=1}^{B}
+        \sum_{t=1}^{T}
+        m_{b,t}
+        \log P_{\theta}
+        (y_{b,t} \mid y_{b,<t},X_b)
+    }{
+        \displaystyle
+        \sum_{b=1}^{B}
+        \sum_{t=1}^{T}
+        m_{b,t}
+    },
+\end{equation}
+
+where:
+
+\begin{itemize}
+    \item $\theta$ denotes the trainable model parameters.
+    \item $B$ is the batch size.
+    \item $T$ is the padded target sequence length.
+    \item $X_b$ is the source sequence of example $b$.
+    \item $y_{b,t}$ is the reference target token
+    at position $t$.
+    \item $m_{b,t}$ equals 0 for padding tokens
+    and 1 otherwise.
+\end{itemize}
+
+The loss is implemented using PyTorch's cross-entropy
+function with an ignore index of 0, mean reduction,
+and no label smoothing.
+
+Full teacher forcing is applied during training,
+and the epoch-level loss is computed as the
+token-weighted average of the batch losses.
+
+
+\subsection{Hyperparameters and Optimization}
+
+The three neural models share the same main training
+hyperparameters to reduce the influence of
+optimization-related factors on the architectural
+comparison.
+
+The common configuration is presented in
+Table~\ref{tab:training_hyperparameters}.
+
+\begin{table}[H]
+    \centering
+    \caption{Common neural model training configuration.}
+    \label{tab:training_hyperparameters}
+    \small
+    \renewcommand{\arraystretch}{1.05}
+    \begin{tabular}{ll}
+        \toprule
+        \textbf{Hyperparameter} & \textbf{Value} \\
+        \midrule
+
+        \multicolumn{2}{l}{\textit{Model configuration}} \\
+        Embedding dimension & 64 \\
+        Encoder hidden size per direction & 128 \\
+        Decoder hidden size & 128 \\
+        Recurrent layers (encoder/decoder) & 2 / 2 \\
+
+        \midrule
+        \multicolumn{2}{l}{\textit{Training and optimization}} \\
+        Batch size & 32 \\
+        Number of epochs & 40 \\
+        Optimizer & Adam \\
+        Initial learning rate & $10^{-3}$ \\
+        Adam $(\beta_1,\beta_2)$ & $(0.9,0.999)$ \\
+        Adam $\epsilon$ & $10^{-8}$ \\
+        Gradient clipping & None \\
+        Early stopping & No \\
+
+        \midrule
+        \multicolumn{2}{l}{\textit{Regularization}} \\
+        Embedding dropout & 0.1 \\
+        Recurrent dropout & 0.0 \\
+        Weight decay & 0 \\
+
+        \midrule
+        \multicolumn{2}{l}{\textit{Learning rate scheduling}} \\
+        Scheduler & ReduceLROnPlateau \\
+        Monitored metric & Validation CER \\
+        Mode & Min \\
+        Reduction factor & 0.5 \\
+        Patience & 2 epochs \\
+        Minimum learning rate & $10^{-6}$ \\
+
+        \midrule
+        \multicolumn{2}{l}{\textit{Inference}} \\
+        Decoding strategy & Greedy \\
+        Maximum generation length & 150 tokens \\
+
+        \bottomrule
+    \end{tabular}
+\end{table}
+
+The learning rate scheduler reduces the learning
+rate when validation CER fails to improve beyond
+the configured threshold for more than two
+consecutive epochs:
+
+\begin{equation}
+    \eta_{\mathrm{new}}
+    =
+    \max(0.5\eta_{\mathrm{current}},10^{-6}).
+\end{equation}
+
+Despite the common training configuration, the
+architectures differ in their number of trainable
+parameters. This difference in model capacity is
+considered when interpreting the experimental results.
+
+
+\subsection{Validation and Checkpoint Selection}
+
+After each epoch, validation loss is computed using
+teacher forcing, while CER, WER, and Exact Match
+Accuracy are obtained through autoregressive
+greedy decoding.
+
+The best checkpoint is selected according to
+the lowest validation CER:
+
+\begin{equation}
+    e^{*}
+    =
+    \min \left(
+        \underset{e \in \{1,\ldots,E\}}
+        {\arg\min}
+        \ \mathrm{CER}_{\mathrm{val}}^{(e)}
+    \right),
+\end{equation}
+
+where $E$ denotes the total number of training epochs.
+
+A checkpoint is updated only when validation CER
+strictly improves, retaining the earliest checkpoint
+in the event of a tie.
+
+The selected model parameters are restored before
+final test evaluation, ensuring that checkpoint
+selection remains independent of the test set.
+
+Figure~\ref{fig:training_validation_workflow}
+summarizes the training and validation procedure.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.85\textwidth]
+    {report_figures/training_validation_workflow.png}
+    \caption{Common training, validation, and
+    checkpoint selection workflow.}
+    \label{fig:training_validation_workflow}
+\end{figure}
+
+
+\section{Evaluation Protocol}
+
+The evaluation protocol consists of two complementary
+experiments: standard test set evaluation and
+robustness evaluation under Arabizi spelling
+variations.
+
+
+\subsection{Standard Test Set Evaluation}
+
+The standard evaluation is conducted on the held-out
+test set containing 986 parallel Arabizi and
+Arabic-script sequences.
+
+Each model generates a transliteration for every
+source sequence. The predictions are compared with
+their corresponding references using the three
+evaluation metrics defined previously.
+
+All models are evaluated on the same test examples
+and under identical metric computation conditions,
+providing a consistent basis for performance
+comparison.
+
+
+\subsection{Spelling Variation Robustness Evaluation}
+
+To assess the ability of the models to handle
+non-standardized Arabizi spelling, a paired
+evaluation protocol is adopted.
+
+A subset of the test set is selected, and an
+alternative Arabizi spelling is constructed for
+each selected example while preserving its
+intended meaning and Arabic-script reference.
+
+The modifications reflect common Arabizi writing
+patterns, such as alternative character mappings,
+vowel insertion or omission, character repetition,
+and digraph substitution.
+
+Table~\ref{tab:spelling_variation_examples}
+illustrates representative spelling variations.
+
+\begin{table}[H]
+    \centering
+    \caption{Illustrative Arabizi spelling variations.}
+    \label{tab:spelling_variation_examples}
+    \begin{tabular}{lll}
+        \toprule
+        \textbf{Original}
+        & \textbf{Variant}
+        & \textbf{Variation type} \\
+        \midrule
+        3afak & 3afk & Vowel omission \\
+        chno & shno & Digraph substitution \\
+        9al & qal & Character substitution \\
+        bzzaf & bzzzaf & Character repetition \\
+        fin & feen & Vowel representation \\
+        \bottomrule
+    \end{tabular}
+\end{table}
+
+The original and modified inputs are evaluated
+separately using the same models and reference
+sequences. No additional training or model
+adaptation is performed.
+
+Robustness is primarily assessed through the
+difference in CER between the two input sets:
+
+\begin{equation}
+    \Delta\mathrm{CER}
+    =
+    \mathrm{CER}_{\mathrm{variant}}
+    -
+    \mathrm{CER}_{\mathrm{original}}.
+\end{equation}
+
+The difference is expressed in percentage points,
+where:
+
+\begin{itemize}
+    \item $\Delta\mathrm{CER} > 0$ indicates
+    performance degradation.
+
+    \item $\Delta\mathrm{CER} \approx 0$ indicates
+    stable performance at the corpus level.
+
+    \item $\Delta\mathrm{CER} < 0$ indicates
+    improved performance on the modified inputs.
+\end{itemize}
+
+WER and Exact Match Accuracy are also reported
+for both input sets. Robustness is interpreted
+alongside absolute transliteration performance,
+since a small degradation does not necessarily
+indicate high accuracy.
+
+
+\subsection{Experimental Comparison Criteria}
+
+The comparative analysis examines the progressive
+architectural modifications introduced in Chapter 4,
+considering their impact on transliteration accuracy,
+robustness, and model complexity.
+
+\begin{table}[H]
+    \centering
+    \caption{Experimental comparison criteria.}
+    \label{tab:comparison_criteria}
+    \begin{tabular}{
+        @{}
+        p{0.18\textwidth}
+        p{0.72\textwidth}
+        @{}
+    }
+        \toprule
+        \textbf{Comparison} & \textbf{Objective} \\
+        \midrule
+
+        M0 vs. M1 &
+        Assess the transition from deterministic
+        character mapping to neural sequence learning. \\
+
+        \addlinespace
+
+        M1 vs. M2 &
+        Investigate the contribution of bidirectional
+        encoding and the associated encoder-to-decoder
+        bridge. \\
+
+        \addlinespace
+
+        M2 vs. M3 &
+        Investigate the contribution of additive
+        attention and context-aware decoding. \\
+
+        \addlinespace
+
+        M0--M3 &
+        Compare overall transliteration accuracy
+        and robustness to spelling variations. \\
+
+        \bottomrule
+    \end{tabular}
+\end{table}
+
+The number of trainable parameters is additionally
+considered to examine the trade-off between model
+complexity and transliteration performance.
+
+Since the architectures differ in parameter capacity,
+the observed performance differences reflect the
+combined effects of their architectural modifications
+and associated increases in model capacity.
+
+
+
+\chapter{Results and Discussion}
+
+This chapter presents the experimental results obtained
+from the four transliteration models. The analysis
+focuses on training behavior, standard test set
+performance, and robustness to Arabizi spelling
+variations, highlighting the impact of the successive
+architectural modifications.
+
+
+\section{Training Performance}
+
+The training behavior of the three neural models
+is analyzed through cross-entropy loss, validation
+CER, and learning rate evolution. The rule-based
+baseline (M0) is excluded from this analysis since
+it does not require training.
+
+
+\subsection{Training and Validation Loss}
+
+Figure~\ref{fig:training_loss_comparison} presents
+the evolution of training loss over 40 epochs
+for M1, M2, and M3.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.9\textwidth]
+    {report_figures/training_loss_comparison.png}
+    \caption{Training loss evolution of the three
+    neural models.}
+    \label{fig:training_loss_comparison}
+\end{figure}
+
+All three models exhibit a decreasing training loss,
+indicating progressive learning of the transliteration
+task. However, their convergence behavior differs
+substantially.
+
+M1 and M2 show a gradual reduction in training loss,
+with M2 consistently achieving lower values than M1.
+In contrast, M3 exhibits a considerably faster
+decrease during the initial epochs, followed by
+temporary fluctuations and progressive stabilization.
+
+Table~\ref{tab:training_loss_results} summarizes
+the initial and final training losses, together
+with the training and validation losses at the
+selected checkpoints.
+
+\begin{table}[H]
+    \centering
+    \caption{Training and checkpoint validation losses.}
+    \label{tab:training_loss_results}
+    \small
+    \begin{tabular}{lccccc}
+        \toprule
+        \textbf{Model}
+        & \textbf{Initial}
+        & \textbf{Final}
+        & \multicolumn{2}{c}{\textbf{Checkpoint loss}}
+        & \textbf{Gap} \\
+        \cmidrule(lr){4-5}
+        & \textbf{Train}
+        & \textbf{Train}
+        & \textbf{Train}
+        & \textbf{Val.}
+        & \\
+        \midrule
+        M1 & 2.762 & 0.649 & 0.716 & 1.012 & 0.296 \\
+        M2 & 2.702 & 0.487 & 0.531 & 1.010 & 0.479 \\
+        M3 & \textbf{2.174} & \textbf{0.082}
+           & \textbf{0.107} & \textbf{0.147}
+           & \textbf{0.040} \\
+        \bottomrule
+    \end{tabular}
+\end{table}
+
+The final training loss decreases from 0.649 for M1
+to 0.487 for M2, suggesting that bidirectional
+encoding improves the learning of source sequence
+representations.
+
+M3 achieves a substantially lower final training
+loss of 0.082, demonstrating more effective
+optimization of the transliteration objective.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=\textwidth]
+    {figures/chapter6/individual_loss_curves.png}
+    \caption{Individual training loss curves and
+    validation losses at the selected checkpoints.}
+    \label{fig:individual_loss_curves}
+\end{figure}
+
+As shown in Figure~\ref{fig:individual_loss_curves},
+M3 also achieves the lowest checkpoint validation
+loss and the smallest observed training--validation
+loss gap.
+
+However, training losses are computed while model
+parameters are being updated and dropout is active,
+whereas checkpoint validation losses are computed
+using fixed parameters in evaluation mode.
+
+Furthermore, complete validation loss histories
+were not recorded. Consequently, these observations
+are insufficient to establish the presence or onset
+of overfitting.
+
+
+\subsection{Validation CER and Model Convergence}
+
+Validation CER provides a direct assessment of
+transliteration performance under autoregressive
+decoding throughout training.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=\textwidth]
+    {report_figures/validation_cer_comparison.png}
+    \caption{Validation CER evolution and selected
+    checkpoints. The left panel presents the full
+    range, while the right panel highlights the
+    convergence region.}
+    \label{fig:validation_cer_comparison}
+\end{figure}
+
+Figure~\ref{fig:validation_cer_comparison} reveals
+substantial differences in convergence behavior.
+
+M1 exhibits a gradual decrease in validation CER
+before stabilizing around 49\%. M2 initially
+produces a CER exceeding 500\%, followed by a rapid
+decrease during the first epochs.
+
+Such values are possible because CER includes
+insertion errors and is not bounded by 100\%.
+The initial result indicates a high edit distance
+relative to the reference sequence lengths.
+
+M3 achieves considerably lower validation CER
+from the beginning of training. Despite temporary
+fluctuations, its performance progressively
+stabilizes below 3\%.
+
+\begin{table}[H]
+    \centering
+    \caption{Validation CER and checkpoint selection.}
+    \label{tab:validation_cer_results}
+    \begin{tabular}{lcccc}
+        \toprule
+        \textbf{Model}
+        & \textbf{Initial CER}
+        & \textbf{Final CER}
+        & \textbf{Best CER}
+        & \textbf{Best epoch} \\
+        \midrule
+        M1 & 88.41\% & 49.28\% & 48.91\% & 24 \\
+        M2 & 507.12\% & 47.80\% & 47.17\% & 28 \\
+        M3 & \textbf{28.36\%}
+           & \textbf{2.87\%}
+           & \textbf{2.50\%} & 25 \\
+        \bottomrule
+    \end{tabular}
+\end{table}
+
+Although M1 reaches its selected checkpoint
+slightly earlier, M3 achieves substantially
+better validation performance throughout training.
+
+The selected checkpoint of M3 reduces validation
+CER by 44.67 percentage points compared with M2,
+indicating that the attention-based architecture
+is considerably more effective for this task.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.85\textwidth]
+    {figures/chapter6/learning_rate_evolution.png}
+    \caption{Learning rate evolution during training.}
+    \label{fig:learning_rate_evolution}
+\end{figure}
+
+The learning rate evolution presented in
+Figure~\ref{fig:learning_rate_evolution} reflects
+the different validation trajectories of the models.
+
+The first learning rate reduction occurs at
+epochs 19, 13, and 11 for M1, M2, and M3,
+respectively. Subsequent reductions accompany
+the progressive stabilization of validation CER.
+
+However, the independent contribution of learning
+rate scheduling cannot be isolated from these
+experiments.
+
+
+\section{Standard Test Set Results}
+
+\subsection{Quantitative Results}
+
+The four models are evaluated on the same held-out
+test set containing 986 parallel sequences.
+
+Table~\ref{tab:standard_test_results} presents
+their final performance in terms of CER, WER,
+and Exact Match Accuracy.
+
+\begin{table}[H]
+    \centering
+    \caption{Performance comparison on the standard
+    test set.}
+    \label{tab:standard_test_results}
+    \begin{tabular}{lrrrr}
+        \toprule
+        \textbf{Model}
+        & \textbf{Parameters}
+        & \textbf{CER}
+        & \textbf{WER}
+        & \textbf{Exact Match} \\
+        \midrule
+        M0 & 0       & 8.59\%  & 31.61\% & 25.15\% \\
+        M1 & 369,756 & 48.21\% & 78.35\% & 10.55\% \\
+        M2 & 674,524 & 46.28\% & 75.61\% & 14.60\% \\
+        M3 & 845,660 & \textbf{3.10\%}
+                     & \textbf{7.66\%}
+                     & \textbf{82.05\%} \\
+        \bottomrule
+    \end{tabular}
+\end{table}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=\textwidth]
+    {figures/chapter6/standard_test_metrics.png}
+    \caption{Comparison of CER, WER, and Exact Match
+    Accuracy on the standard test set.}
+    \label{fig:standard_test_metrics}
+\end{figure}
+
+M3 achieves the best performance across all three
+evaluation metrics, with a CER of 3.10\%, a WER
+of 7.66\%, and an Exact Match Accuracy of 82.05\%.
+
+An important observation is that the rule-based
+baseline outperforms both M1 and M2. This demonstrates
+the effectiveness of deterministic character mappings
+for a task involving strong correspondences between
+Arabizi and Arabic-script characters.
+
+Nevertheless, M0 remains substantially less accurate
+than M3, particularly at the word and sequence levels.
+
+The consistent ranking across the three metrics is:
+
+\begin{equation}
+    \mathrm{M3} \succ \mathrm{M0}
+    \succ \mathrm{M2} \succ \mathrm{M1},
+\end{equation}
+
+where $\succ$ denotes superior transliteration
+performance.
+
+
+\subsection{Comparative Performance Analysis}
+
+To investigate the contribution of the successive
+architectural modifications, Table~\ref{tab:architecture_improvements}
+summarizes the performance changes between
+consecutive models.
+
+\begin{table}[H]
+    \centering
+    \caption{Performance changes between successive
+    architectures. Positive values indicate improvement.}
+    \label{tab:architecture_improvements}
+    \small
+    \begin{tabular}{lrrrr}
+        \toprule
+        \textbf{Transition}
+        & \textbf{CER}
+        & \textbf{Relative CER}
+        & \textbf{WER}
+        & \textbf{Exact Match} \\
+        & \textbf{reduction}
+        & \textbf{reduction}
+        & \textbf{reduction}
+        & \textbf{change} \\
+        \midrule
+        M0 $\rightarrow$ M1
+        & $-39.61$ pp
+        & $-461.02\%$
+        & $-46.74$ pp
+        & $-14.60$ pp \\
+
+        M1 $\rightarrow$ M2
+        & $+1.93$ pp
+        & $+4.00\%$
+        & $+2.74$ pp
+        & $+4.06$ pp \\
+
+        M2 $\rightarrow$ M3
+        & $\mathbf{+43.18}$ pp
+        & $\mathbf{+93.31\%}$
+        & $\mathbf{+67.95}$ pp
+        & $\mathbf{+67.44}$ pp \\
+        \bottomrule
+    \end{tabular}
+\end{table}
+
+\paragraph{From rule-based mapping to neural
+sequence learning (M0 $\rightarrow$ M1).}
+
+The introduction of the unidirectional GRU
+encoder--decoder results in a considerable
+performance degradation.
+
+A possible explanation is the fixed-length
+representation bottleneck of the encoder--decoder
+architecture, which requires the source sequence
+to be compressed into its final hidden states.
+
+In contrast, the rule-based baseline preserves
+local character correspondences directly, making
+it particularly competitive for transliteration.
+
+
+\paragraph{Contribution of bidirectional encoding
+(M1 $\rightarrow$ M2).}
+
+Bidirectional encoding and the associated state
+bridge improve performance across all three metrics.
+
+The CER decreases from 48.21\% to 46.28\%,
+corresponding to a relative reduction of 4.00\%.
+
+Although bidirectional encoding provides richer
+source representations, the decoder still relies
+on a fixed-length representation of the input.
+This may explain the limited improvement observed
+in the absence of attention.
+
+
+\paragraph{Contribution of attention
+(M2 $\rightarrow$ M3).}
+
+The introduction of additive attention and
+context-aware decoding produces the largest
+performance improvement in the comparative study.
+
+Compared with M2, M3 achieves a relative CER
+reduction of 93.31\% and an Exact Match Accuracy
+increase of 67.44 percentage points.
+
+By allowing the decoder to access relevant encoder
+representations at each generation step, attention
+provides a plausible explanation for the improved
+transliteration performance.
+
+This mechanism is particularly relevant for
+character-level transliteration, where local
+correspondences between source and target sequences
+play an important role.
+
+
+\paragraph{Model complexity and performance.}
+
+Figure~\ref{fig:complexity_performance_tradeoff}
+illustrates the relationship between the number
+of trainable parameters and test CER.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.8\textwidth]
+    {figures/chapter6/complexity_performance_tradeoff.png}
+    \caption{Relationship between model complexity
+    and test CER.}
+    \label{fig:complexity_performance_tradeoff}
+\end{figure}
+
+The transition from M1 to M2 increases the number
+of trainable parameters by 82.42\%, while reducing
+CER by only 1.93 percentage points.
+
+In contrast, M3 introduces an additional 25.37\%
+of trainable parameters relative to M2, while
+reducing CER by 43.18 percentage points.
+
+These results suggest that the attention-based
+architecture provides a substantially more favorable
+trade-off between model capacity and transliteration
+accuracy among the evaluated neural models.
+
+However, architectural modifications and parameter
+capacity vary simultaneously. Therefore, the
+observed improvements cannot be attributed
+exclusively to individual architectural components.
+
+
+\section{Robustness to Spelling Variations}
+
+The robustness evaluation investigates the
+sensitivity of the models to alternative Arabizi
+spellings.
+
+The benchmark consists of ten fixed examples
+from the held-out test set, each associated with
+one modified spelling and an unchanged
+Arabic-script reference.
+
+The results therefore provide an exploratory
+assessment rather than a comprehensive measurement
+of robustness.
+
+
+\subsection{Quantitative Robustness Results}
+
+Table~\ref{tab:robustness_results} presents the
+performance of the four models on the original
+and modified inputs.
+
+\begin{table}[H]
+    \centering
+    \caption{Performance on original and modified
+    Arabizi inputs. All values are expressed as
+    percentages.}
+    \label{tab:robustness_results}
+    \small
+    \begin{tabular}{lrrrrrr}
+        \toprule
+        & \multicolumn{2}{c}{\textbf{CER}}
+        & \multicolumn{2}{c}{\textbf{WER}}
+        & \multicolumn{2}{c}{\textbf{Exact Match}} \\
+        \cmidrule(lr){2-3}
+        \cmidrule(lr){4-5}
+        \cmidrule(lr){6-7}
+        \textbf{Model}
+        & \textbf{Orig.}
+        & \textbf{Var.}
+        & \textbf{Orig.}
+        & \textbf{Var.}
+        & \textbf{Orig.}
+        & \textbf{Var.} \\
+        \midrule
+        M0 & 5.15 & 6.01
+           & 17.39 & \textbf{21.74}
+           & 40.00 & \textbf{20.00} \\
+
+        M1 & 41.63 & 46.78
+           & 67.39 & 78.26
+           & 30.00 & 10.00 \\
+
+        M2 & 42.49 & 47.21
+           & 69.57 & 76.09
+           & 20.00 & 10.00 \\
+
+        M3 & \textbf{0.86} & \textbf{5.58}
+           & \textbf{2.17} & \textbf{21.74}
+           & \textbf{90.00} & 10.00 \\
+        \bottomrule
+    \end{tabular}
+\end{table}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=\textwidth]
+    {figures/chapter6/robustness_metrics_comparison.png}
+    \caption{Comparison of transliteration performance
+    before and after spelling modifications.}
+    \label{fig:robustness_metrics_comparison}
+\end{figure}
+
+All four models experience performance degradation
+when exposed to spelling variations.
+
+M3 maintains the lowest CER on the modified inputs,
+achieving 5.58\%, compared with 6.01\% for M0.
+
+However, both models achieve the same variant WER
+of 21.74\%, while M0 obtains a higher Exact Match
+Accuracy of 20\%, compared with 10\% for M3.
+
+These observations demonstrate that robustness
+conclusions depend on the evaluation metric
+considered.
+
+
+\subsection{Impact of Spelling Variations on Model Performance}
+
+The degradation caused by spelling modifications
+is quantified through the differences between
+the original and modified input results.
+
+\begin{table}[H]
+    \centering
+    \caption{Performance changes under spelling
+    variations, expressed in percentage points.}
+    \label{tab:robustness_degradation}
+    \begin{tabular}{lrrr}
+        \toprule
+        \textbf{Model}
+        & $\boldsymbol{\Delta\mathrm{CER}}$
+        & $\boldsymbol{\Delta\mathrm{WER}}$
+        & $\boldsymbol{\Delta\mathrm{ExactMatch}}$ \\
+        \midrule
+        M0 & $\mathbf{+0.86}$
+           & $\mathbf{+4.35}$ & $-20.00$ \\
+        M1 & $+5.15$ & $+10.87$ & $-20.00$ \\
+        M2 & $+4.72$ & $+6.52$  & $\mathbf{-10.00}$ \\
+        M3 & $+4.72$ & $+19.57$ & $-80.00$ \\
+        \bottomrule
+    \end{tabular}
+\end{table}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.8\textwidth]
+    {figures/chapter6/robustness_cer_degradation.png}
+    \caption{CER degradation induced by Arabizi
+    spelling variations.}
+    \label{fig:robustness_cer_degradation}
+\end{figure}
+
+The rule-based baseline exhibits the smallest
+CER degradation, with an increase of only
+0.86 percentage points. Its deterministic mappings
+appear relatively stable under the spelling
+modifications considered in this benchmark.
+
+M1 experiences the largest CER increase,
+while M2 and M3 exhibit identical degradation
+of 4.72 percentage points at the reported precision.
+
+Despite its superior absolute CER, M3 experiences
+a substantial decrease in Exact Match Accuracy,
+from 90\% to 10\%.
+
+This difference can be explained by the strict
+nature of Exact Match Accuracy, where even a
+single character error invalidates an otherwise
+correct sequence.
+
+On this benchmark, M3 remains the most accurate
+model at the character level, whereas M0 exhibits
+greater stability in terms of CER degradation.
+
+Nevertheless, the limited benchmark size and
+the absence of systematic spelling variation
+categories prevent broader conclusions regarding
+the robustness of the evaluated architectures.
+
+\section{Qualitative Analysis}
+
+While the quantitative results establish the overall
+performance of the evaluated models, qualitative
+analysis provides a better understanding of their
+transliteration behavior and recurring error patterns.
+
+This section examines representative predictions
+and analyzes the errors observed across the 986
+examples of the standard test set.
+
+
+\subsection{Representative Transliteration Examples}
+
+Table~\ref{tab:qualitative_examples} presents selected
+transliteration examples illustrating different
+behaviors of the four models.
+
+The examples are selected from the actual test
+predictions to highlight successful transliterations,
+architectural improvements, and remaining errors.
+
+\begin{table}[H]
+    \centering
+    \caption{Representative transliteration examples
+    from the standard test set.}
+    \label{tab:qualitative_examples}
+    \small
+    \renewcommand{\arraystretch}{1.3}
+
+    \begin{tabular}{p{2cm}p{10cm}}
+        \toprule
+
+        \multicolumn{2}{l}{
+            \textbf{Example 1: Successful transliteration}
+        } \\
+        \midrule
+
+        Input & hadi benti. \\
+        Reference & \textarabic{هادي بنتي.} \\
+        M0 & \textarabic{هادي بنتي.} \\
+        M1 & \textarabic{هادي بنتي.} \\
+        M2 & \textarabic{هادي بنتي.} \\
+        M3 & \textarabic{هادي بنتي.} \\
+
+        \midrule
+
+        \multicolumn{2}{l}{
+            \textbf{Example 2: Bidirectional encoding improvement}
+        } \\
+        \midrule
+
+        Input & ayeh amoulay \\
+        Reference & \textarabic{أيه أمولاي} \\
+        M0 & \textarabic{ايه امولاي} \\
+        M1 & \textarabic{أيه موهايلا} \\
+        M2 & \textarabic{أيه أمولاي} \\
+        M3 & \textarabic{أيه أمولاي} \\
+
+        \midrule
+
+        \multicolumn{2}{l}{
+            \textbf{Example 3: Attention-based improvement}
+        } \\
+        \midrule
+
+        Input & Tab3an rah mkta2eb! \\
+        Reference & \textarabic{طابعان راه مكتاءب!} \\
+        M0 & \textarabic{تابعان راه مكتاءب!} \\
+        M1 & \textarabic{طاعارب أنّاك تمشر} \\
+        M2 & \textarabic{طابعرا أنمكات بزّاف!} \\
+        M3 & \textarabic{طابعان راه مكتاءب!} \\
+
+        \midrule
+
+        \multicolumn{2}{l}{
+            \textbf{Example 4: Remaining character ambiguity}
+        } \\
+        \midrule
+
+        Input & o ach ballik nmchiw l cinema? \\
+        Reference & \textarabic{أُ أش بالّيك نمشيو ل سينما?} \\
+        M0 & \textarabic{و اش بالليك نمشيو ل كينما?} \\
+        M1 & \textarabic{أُ أشبا ليك من شي مورانا?} \\
+        M2 & \textarabic{أُ باش نحالي مكونش ليكنش مانضا?} \\
+        M3 & \textarabic{أُ أش بالّيك نمشيو ل كينما?} \\
+
+        \bottomrule
+    \end{tabular}
+\end{table}
+
+The first example illustrates a straightforward
+transliteration successfully performed by all
+four models.
+
+In the second example, bidirectional encoding
+improves the representation of the input,
+allowing M2 to recover the reference sequence
+that M1 fails to reproduce.
+
+The third example highlights the effectiveness
+of the attention-based architecture. While M1
+and M2 introduce substantial changes to the
+original content, M3 reproduces the complete
+reference.
+
+The final example illustrates a remaining
+ambiguity involving the Latin character
+\texttt{c}. Both M0 and M3 generate
+\textarabic{ك} instead of the reference
+character \textarabic{س} in the loanword
+\texttt{cinema}.
+
+These examples demonstrate that the attention-based
+model generally preserves source content more
+accurately, although ambiguous character mappings
+remain challenging.
+
+
+\subsection{Error Analysis}
+
+\subsubsection{Character-Level Error Distribution}
+
+To characterize the errors produced by each model,
+predictions are aligned with their normalized
+references using minimum-cost Levenshtein alignment.
+
+The resulting edit operations are classified into
+substitutions, deletions, and insertions.
+
+\begin{table}[H]
+    \centering
+    \caption{Character-level edit counts across
+    the standard test set.}
+    \label{tab:character_error_counts}
+    \begin{tabular}{lrrrr}
+        \toprule
+        \textbf{Model}
+        & \textbf{Substitutions}
+        & \textbf{Deletions}
+        & \textbf{Insertions}
+        & \textbf{Total} \\
+        \midrule
+        M0 & 1,468 & 336   & 261   & 2,065  \\
+        M1 & 7,890 & 1,962 & 1,733 & 11,585 \\
+        M2 & 7,345 & 1,739 & 2,038 & 11,122 \\
+        M3 & 227   & 129   & 388   & 744    \\
+        \bottomrule
+    \end{tabular}
+\end{table}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.95\textwidth]
+    {figures/chapter6/character_error_distribution.png}
+    \caption{Relative distribution of character-level
+    edit operations for each model.}
+    \label{fig:character_error_distribution}
+\end{figure}
+
+Substitutions constitute the dominant error type
+for M0, M1, and M2, representing approximately
+66\% to 71\% of their total character edits.
+
+In contrast, insertions account for 52.2\% of
+the remaining errors produced by M3, while
+substitutions represent only 30.5\%.
+
+The attention-based architecture substantially
+reduces the total number of character edits,
+from 11,122 for M2 to 744 for M3.
+
+Although insertions constitute a larger proportion
+of M3 errors, their absolute number remains
+considerably lower than for M1 and M2.
+
+The change in error distribution suggests that
+M3 resolves many of the character substitution
+errors encountered by the architectures without
+attention.
+
+
+\subsubsection{Frequent Character Confusions}
+
+The most frequent substitution errors reveal
+different limitations across the evaluated models.
+
+\begin{table}[H]
+    \centering
+    \caption{Most frequent character substitution
+    for each model.}
+    \label{tab:character_confusions}
+    \begin{tabular}{lccc}
+        \toprule
+        \textbf{Model}
+        & \textbf{Reference}
+        & \textbf{Prediction}
+        & \textbf{Frequency} \\
+        \midrule
+        M0 & \textarabic{أ} & \textarabic{ا} & 215 \\
+        M1 & \textarabic{ي} & \textarabic{ا} & 150 \\
+        M2 & \textarabic{ي} & \textarabic{ا} & 142 \\
+        M3 & \textarabic{ة} & \textarabic{ا} & 14  \\
+        \bottomrule
+    \end{tabular}
+\end{table}
+
+The rule-based baseline frequently confuses
+Alef and Hamza forms, as well as consonants
+that are not systematically distinguished
+in Arabizi.
+
+M1 and M2 exhibit frequent substitutions involving
+vowel letters and whitespace. These operations
+may occur within larger incorrectly generated
+sequence segments.
+
+M3 produces substantially fewer substitutions.
+Its most frequent substitution involves the
+replacement of \textarabic{ة} with
+\textarabic{ا}, which may correspond to an
+acceptable orthographic variation in some
+Darija expressions.
+
+Consequently, not all reference mismatches
+necessarily represent linguistically incorrect
+transliterations.
+
+
+\subsubsection{Sequence-Level Error Patterns}
+
+Character-level metrics do not fully describe
+the structural differences between predicted
+and reference sequences.
+
+To investigate these differences, the ratio
+between the normalized prediction length and
+reference length is computed for each test
+example.
+
+\begin{equation}
+    r_i =
+    \frac{|\hat{y}_i|}{|y_i|},
+\end{equation}
+
+where $\hat{y}_i$ denotes the predicted sequence
+and $y_i$ denotes the corresponding reference.
+
+A ratio equal to one indicates identical
+character lengths, without necessarily implying
+identical content.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.95\textwidth]
+    {figures/chapter6/prediction_length_distribution.png}
+    \caption{Cumulative distribution of prediction-to-reference
+    character length ratios.}
+    \label{fig:prediction_length_distribution}
+\end{figure}
+
+All four models achieve a median length ratio
+of 1.00. However, M1 and M2 exhibit greater
+variability around the reference length.
+
+\begin{table}[H]
+    \centering
+    \caption{Prediction length ratio statistics.}
+    \label{tab:prediction_length_statistics}
+    \begin{tabular}{lcccc}
+        \toprule
+        \textbf{Model}
+        & \textbf{Mean}
+        & \textbf{Median}
+        & \textbf{P10}
+        & \textbf{P90} \\
+        \midrule
+        M0 & 1.00 & 1.00 & 0.95 & 1.02 \\
+        M1 & 1.00 & 1.00 & 0.89 & 1.13 \\
+        M2 & 1.01 & 1.00 & 0.88 & 1.14 \\
+        M3 & 1.01 & 1.00 & 1.00 & 1.00 \\
+        \bottomrule
+    \end{tabular}
+\end{table}
+
+M3 exhibits the strongest concentration around
+the reference length, indicating more consistent
+preservation of sequence length.
+
+Nevertheless, the high CER values of M1 and M2,
+despite their median length ratios being equal
+to one, demonstrate that their errors are not
+primarily explained by incorrect output length.
+
+Instead, inspection of their predictions reveals
+incorrect character ordering, missing words,
+repetitions, and replacement of substantial
+sequence segments.
+
+These observations indicate difficulties in
+preserving the original source content during
+autoregressive generation.
+
+
+\subsubsection{Performance According to Input Length}
+
+To investigate the relationship between input
+length and transliteration accuracy, the test
+set is divided into four groups according to
+the number of characters in the Arabizi input.
+
+\begin{table}[H]
+    \centering
+    \caption{Corpus-level CER according to
+    Arabizi input length.}
+    \label{tab:cer_input_length}
+    \begin{tabular}{lrrrrr}
+        \toprule
+        \textbf{Input length}
+        & \textbf{Samples}
+        & \textbf{M0}
+        & \textbf{M1}
+        & \textbf{M2}
+        & \textbf{M3} \\
+        \midrule
+        1--20
+        & 464 & 9.64\% & 29.55\% & 24.45\%
+        & \textbf{2.13\%} \\
+
+        21--40
+        & 346 & 8.57\% & 47.81\% & 45.05\%
+        & \textbf{2.37\%} \\
+
+        41--60
+        & 133 & 8.14\% & 58.35\% & 59.65\%
+        & \textbf{4.70\%} \\
+
+        $>60$
+        & 43 & 7.55\% & 65.03\% & 65.20\%
+        & \textbf{3.87\%} \\
+        \bottomrule
+    \end{tabular}
+\end{table}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.9\textwidth]
+    {figures/chapter6/cer_by_input_length.png}
+    \caption{Character Error Rate according to
+    Arabizi input sequence length.}
+    \label{fig:cer_by_input_length}
+\end{figure}
+
+The results reveal a strong relationship between
+input length and the performance of the neural
+architectures without attention.
+
+The CER of M1 increases from 29.55\% for the
+shortest sequences to 65.03\% for sequences
+containing more than 60 characters.
+
+Similarly, M2 increases from 24.45\% to 65.20\%.
+Although bidirectional encoding improves
+performance on shorter sequences, its advantage
+disappears for longer inputs.
+
+Furthermore, neither M1 nor M2 achieves an
+exact match for sequences containing more
+than 40 characters.
+
+In contrast, M3 maintains a CER below 5\%
+across all four input length groups.
+
+The rule-based baseline also exhibits relatively
+stable performance, since its predictions
+are generated through local character mappings
+rather than a compressed sequence representation.
+
+These findings are consistent with the
+fixed-length representation bottleneck hypothesis.
+However, differences in sentence content and
+the limited number of long examples prevent
+a definitive causal interpretation.
+
+
+\subsubsection{Remaining Errors of the Attention-Based Model}
+
+Despite its superior performance, M3 still
+produces reference mismatches for 177 of the
+986 test examples.
+
+The observed errors include minor orthographic
+differences, ambiguous character mappings,
+missing characters, and word boundary errors.
+
+For example, the prediction
+\textarabic{دير شي حاجا.}
+differs from the reference
+\textarabic{دير شي حاجة.}
+by a single character, while remaining a
+plausible Darija representation.
+
+More substantial errors are also observed.
+In one test example containing a numerical
+time expression, M3 generates a long repetition
+of zeros.
+
+A token-level replay of the selected checkpoint
+confirms that this example reaches the maximum
+generation length without producing the
+end-of-sequence token.
+
+This failure is isolated in the evaluated
+test set but illustrates a limitation of
+autoregressive greedy decoding.
+
+Overall, the remaining errors range from
+acceptable orthographic alternatives to
+genuine sequence generation failures.
+
+\section{Discussion}
+
+The quantitative and qualitative results provide
+complementary insights into the effectiveness
+of the evaluated transliteration architectures.
+
+The following discussion synthesizes the main
+findings and examines their implications for
+character-level Moroccan Arabizi transliteration.
+
+
+\subsection{Contribution of Bidirectional Encoding}
+
+Bidirectional encoding improves the representation
+of short and medium-length input sequences by
+capturing contextual information from both
+directions.
+
+However, the overall improvement from M1 to M2
+remains limited.
+
+The input length analysis provides additional
+insight into this limitation. While M2 outperforms
+M1 on sequences containing up to 40 characters,
+both models experience substantial performance
+degradation as input length increases.
+
+For sequences exceeding 60 characters, their
+CER values converge to approximately 65\%.
+
+These observations are consistent with the
+limitations of fixed-length encoder representations.
+Although bidirectional encoding provides richer
+contextual information, the decoder must still
+reconstruct the complete target sequence from
+a compressed representation.
+
+Therefore, bidirectional encoding improves
+source representation but does not appear
+sufficient to overcome the sequence modeling
+limitations observed in this study.
+
+
+\subsection{Contribution of the Attention Mechanism}
+
+The introduction of additive attention produces
+the largest performance improvement among the
+evaluated architectural modifications.
+
+By providing direct access to contextual encoder
+representations at each decoding step, attention
+reduces reliance on a single fixed-length
+representation.
+
+The qualitative results support this interpretation.
+M3 produces substantially fewer character
+substitutions, preserves reference sequence
+length more consistently, and maintains a CER
+below 5\% across all input length groups.
+
+These findings suggest that dynamic access to
+source information is particularly beneficial
+for character-level transliteration, where
+preserving local source--target correspondences
+is essential.
+
+Nevertheless, attention does not completely
+resolve ambiguous character mappings or
+sensitivity to alternative Arabizi spellings.
+
+The robustness experiment demonstrates that
+high standard test accuracy does not necessarily
+guarantee invariance to orthographic modifications.
+
+Attention therefore appears to address the
+sequence representation problem more effectively
+than the spelling variability problem under
+the evaluated conditions.
+
+
+\subsection{Model Complexity and Performance Trade-Off}
+
+The experimental results demonstrate that
+increasing parameter capacity does not necessarily
+produce proportional improvements in
+transliteration accuracy.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.8\textwidth]
+    {report_figures/complexity_performance_tradeoff.png}
+    \caption{Relationship between trainable parameter
+    count and standard test CER.}
+\end{figure}
+
+The transition from M1 to M2 increases the
+number of trainable parameters by approximately
+82.4\%, while producing only a moderate
+performance improvement.
+
+In contrast, M3 introduces approximately
+25.4\% additional parameters relative to M2,
+while achieving a substantially larger reduction
+in transliteration errors.
+
+This comparison suggests that the architectural
+organization of model capacity is more important
+than parameter count alone.
+
+Furthermore, the competitive performance of
+the rule-based baseline demonstrates the
+relevance of deterministic approaches for
+tasks involving strong local character
+correspondences.
+
+Among the evaluated neural architectures,
+M3 provides the most favorable relationship
+between parameter count and transliteration
+accuracy.
+
+However, parameter count alone does not
+characterize computational efficiency.
+Additional measurements of inference latency,
+memory consumption, and computational cost
+would be necessary to establish a complete
+efficiency comparison.
+
+
+\subsection{Limitations of the Study}
+
+Several limitations should be considered when
+interpreting the experimental findings.
+
+\begin{itemize}
+
+    \item \textbf{Dataset representativeness:}
+    The experiments rely on a single dataset
+    containing 9,845 processed parallel sequences,
+    limiting the coverage of Moroccan Darija
+    vocabulary and spelling diversity.
+
+    \item \textbf{Orthographic variability:}
+    The absence of standardized Darija orthography
+    means that reference-based evaluation may
+    penalize linguistically acceptable alternative
+    transliterations.
+
+    \item \textbf{Limited robustness evaluation:}
+    The spelling variation benchmark contains
+    only ten original--variant pairs, preventing
+    generalization to the full diversity of
+    Arabizi spelling patterns.
+
+    \item \textbf{Single-run evaluation:}
+    Each neural architecture is evaluated using
+    one completed training run. Performance
+    variability across random seeds is therefore
+    not measured.
+
+    \item \textbf{Architectural comparability:}
+    Architectural modifications and parameter
+    capacity vary simultaneously, preventing
+    the complete isolation of individual
+    architectural contributions.
+
+    \item \textbf{Input length distribution:}
+    Only 43 test examples contain more than
+    60 Arabizi characters. Conclusions regarding
+    long sequences should therefore be interpreted
+    with caution.
+
+    \item \textbf{Experimental reproducibility:}
+    Differences in software environments and
+    incomplete validation loss histories limit
+    strict experimental reproducibility and
+    detailed generalization analysis.
+
+    \item \textbf{Decoding limitations:}
+    Only greedy decoding is evaluated.
+    Alternative decoding strategies and mechanisms
+    for controlling repetitive generation
+    are not investigated.
+
+\end{itemize}
+
+Despite these limitations, the study provides
+consistent experimental evidence regarding
+the effectiveness of attention-based recurrent
+architectures for Moroccan Arabizi transliteration.
+
+
+
+\clearpage
+\begingroup
+\setstretch{1.10}
+\renewcommand{\bibname}{References}
+
+\bibliographystyle{ieeetr}
+\IfFileExists{references.bib}{\bibliography{references}}{%
+    \bibliography{final_report/references}%
+}
+\clearpage
+\endgroup
+
+
+\appendix
+
+\InputIfFileExists{transliteration_examples.tex}{}{%
+    \input{final_report/transliteration_examples.tex}%
+}
+
+\end{document}

@@ -1,0 +1,104 @@
+\xpginauxfiletrue 
+\addvspace {10\p@ }
+\addvspace {10\p@ }
+\setforeignlanguage {english}
+\contentsline {figure}{\numberline {2.1}{\ignorespaces Illustration of GRU architecture.}}{12}{figure.caption.8}%
+\setforeignlanguage {english}
+\contentsline {figure}{\numberline {2.2}{\ignorespaces Illustration of Bidirectional Encoding architecture.}}{14}{figure.caption.9}%
+\addvspace {10\p@ }
+\setforeignlanguage {english}
+\setforeignlanguage {english}
+\setforeignlanguage {english}
+\contentsline {figure}{\numberline {3.1}{\ignorespaces Character-level sentence length distributions in Arabizi and Arabic script.}}{19}{figure.caption.12}%
+\setforeignlanguage {english}
+\contentsline {figure}{\numberline {3.2}{\ignorespaces Word-level sentence length distributions in Arabizi and Arabic script.}}{20}{figure.caption.13}%
+\setforeignlanguage {english}
+\contentsline {figure}{\numberline {3.3}{\ignorespaces Relationship between Arabizi and Arabic character-level sequence lengths.}}{21}{figure.caption.14}%
+\setforeignlanguage {english}
+\contentsline {figure}{\numberline {3.4}{\ignorespaces Frequency distribution of the 20 most frequent Arabizi characters.}}{22}{figure.caption.15}%
+\setforeignlanguage {english}
+\contentsline {figure}{\numberline {3.5}{\ignorespaces Frequency distribution of numerical digits in Moroccan Arabizi.}}{23}{figure.caption.16}%
+\setforeignlanguage {english}
+\contentsline {figure}{\numberline {3.6}{\ignorespaces Frequency distribution of the 15 most frequent within-word Arabizi character bigrams.}}{24}{figure.caption.17}%
+\setforeignlanguage {english}
+\setforeignlanguage {english}
+\setforeignlanguage {english}
+\setforeignlanguage {english}
+\contentsline {figure}{\numberline {3.7}{\ignorespaces character-level-tokenization.}}{26}{figure.caption.21}%
+\setforeignlanguage {english}
+\setforeignlanguage {english}
+\setforeignlanguage {english}
+\addvspace {10\p@ }
+\setforeignlanguage {english}
+\contentsline {figure}{\numberline {4.1}{\ignorespaces Overview of the comparative study framework.}}{32}{figure.caption.25}%
+\setforeignlanguage {english}
+\setforeignlanguage {english}
+\contentsline {figure}{\numberline {4.2}{\ignorespaces Rule-based transliteration using the greedy longest-match strategy.}}{35}{figure.caption.27}%
+\setforeignlanguage {english}
+\setforeignlanguage {english}
+\contentsline {figure}{\numberline {4.3}{\ignorespaces Overall architecture of the GRU encoder--decoder model (M1).}}{37}{figure.caption.29}%
+\setforeignlanguage {english}
+\contentsline {figure}{\numberline {4.4}{\ignorespaces Illustration of Character embedding lookup.}}{38}{figure.caption.30}%
+\setforeignlanguage {english}
+\contentsline {figure}{\numberline {4.5}{\ignorespaces Comparison between teacher forcing during training and greedy decoding during inference.}}{42}{figure.caption.31}%
+\setforeignlanguage {english}
+\setforeignlanguage {english}
+\contentsline {figure}{\numberline {4.6}{\ignorespaces Overall architecture of the bidirectional GRU encoder--decoder model (M2).}}{44}{figure.caption.33}%
+\setforeignlanguage {english}
+\contentsline {figure}{\numberline {4.7}{\ignorespaces Transformation of bidirectional encoder hidden states into unidirectional decoder initial states.}}{47}{figure.caption.34}%
+\setforeignlanguage {english}
+\setforeignlanguage {english}
+\contentsline {figure}{\numberline {4.8}{\ignorespaces Overall architecture of the bidirectional GRU with additive attention model (M3).}}{50}{figure.caption.36}%
+\setforeignlanguage {english}
+\contentsline {figure}{\numberline {4.9}{\ignorespaces Computation of the context vector using masked additive attention.}}{53}{figure.caption.37}%
+\setforeignlanguage {english}
+\contentsline {figure}{\numberline {4.10}{\ignorespaces Operations in a single decoding step of the M3 attention decoder.}}{56}{figure.caption.38}%
+\setforeignlanguage {english}
+\contentsline {figure}{\numberline {4.11}{\ignorespaces Progressive architectural development of the four transliteration models.}}{57}{figure.caption.39}%
+\setforeignlanguage {english}
+\addvspace {10\p@ }
+\setforeignlanguage {english}
+\setforeignlanguage {english}
+\setforeignlanguage {english}
+\setforeignlanguage {english}
+\contentsline {figure}{\numberline {5.1}{\ignorespaces Common training, validation, and checkpoint selection workflow.}}{65}{figure.caption.44}%
+\setforeignlanguage {english}
+\setforeignlanguage {english}
+\addvspace {10\p@ }
+\setforeignlanguage {english}
+\contentsline {figure}{\numberline {6.1}{\ignorespaces Training loss evolution of the three neural models.}}{68}{figure.caption.47}%
+\setforeignlanguage {english}
+\setforeignlanguage {english}
+\contentsline {figure}{\numberline {6.2}{\ignorespaces Individual training loss curves and validation losses at the selected checkpoints.}}{69}{figure.caption.49}%
+\setforeignlanguage {english}
+\contentsline {figure}{\numberline {6.3}{\ignorespaces Validation CER evolution and selected checkpoints. The left panel presents the full range, while the right panel highlights the convergence region.}}{70}{figure.caption.50}%
+\setforeignlanguage {english}
+\setforeignlanguage {english}
+\contentsline {figure}{\numberline {6.4}{\ignorespaces Learning rate evolution during training.}}{71}{figure.caption.52}%
+\setforeignlanguage {english}
+\setforeignlanguage {english}
+\contentsline {figure}{\numberline {6.5}{\ignorespaces Comparison of CER, WER, and Exact Match Accuracy on the standard test set.}}{72}{figure.caption.54}%
+\setforeignlanguage {english}
+\setforeignlanguage {english}
+\contentsline {figure}{\numberline {6.6}{\ignorespaces Relationship between model complexity and test CER.}}{74}{figure.caption.60}%
+\setforeignlanguage {english}
+\setforeignlanguage {english}
+\contentsline {figure}{\numberline {6.7}{\ignorespaces Comparison of transliteration performance before and after spelling modifications.}}{75}{figure.caption.62}%
+\setforeignlanguage {english}
+\setforeignlanguage {english}
+\contentsline {figure}{\numberline {6.8}{\ignorespaces CER degradation induced by Arabizi spelling variations.}}{76}{figure.caption.64}%
+\setforeignlanguage {english}
+\setforeignlanguage {english}
+\setforeignlanguage {english}
+\contentsline {figure}{\numberline {6.9}{\ignorespaces Relative distribution of character-level edit operations for each model.}}{79}{figure.caption.67}%
+\setforeignlanguage {english}
+\setforeignlanguage {english}
+\contentsline {figure}{\numberline {6.10}{\ignorespaces Cumulative distribution of prediction-to-reference character length ratios.}}{81}{figure.caption.69}%
+\setforeignlanguage {english}
+\setforeignlanguage {english}
+\setforeignlanguage {english}
+\contentsline {figure}{\numberline {6.11}{\ignorespaces Character Error Rate according to Arabizi input sequence length.}}{82}{figure.caption.72}%
+\setforeignlanguage {english}
+\contentsline {figure}{\numberline {6.12}{\ignorespaces Relationship between trainable parameter count and standard test CER.}}{85}{figure.caption.73}%
+\addvspace {10\p@ }
+\xpginauxfilefalse 

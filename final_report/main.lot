@@ -1,0 +1,102 @@
+\xpginauxfiletrue 
+\addvspace {10\p@ }
+\addvspace {10\p@ }
+\setforeignlanguage {english}
+\setforeignlanguage {english}
+\addvspace {10\p@ }
+\setforeignlanguage {english}
+\contentsline {table}{\numberline {3.1}{\ignorespaces General statistics of the original DODa-10K dataset.}}{18}{table.caption.10}%
+\setforeignlanguage {english}
+\contentsline {table}{\numberline {3.2}{\ignorespaces Character-level and word-level sequence length statistics.}}{19}{table.caption.11}%
+\setforeignlanguage {english}
+\setforeignlanguage {english}
+\setforeignlanguage {english}
+\setforeignlanguage {english}
+\setforeignlanguage {english}
+\setforeignlanguage {english}
+\setforeignlanguage {english}
+\contentsline {table}{\numberline {3.3}{\ignorespaces Dataset size before and after preprocessing.}}{24}{table.caption.18}%
+\setforeignlanguage {english}
+\contentsline {table}{\numberline {3.4}{\ignorespaces Distribution of the processed dataset.}}{25}{table.caption.19}%
+\setforeignlanguage {english}
+\contentsline {table}{\numberline {3.5}{\ignorespaces Overlap analysis between dataset partitions.}}{26}{table.caption.20}%
+\setforeignlanguage {english}
+\setforeignlanguage {english}
+\contentsline {table}{\numberline {3.6}{\ignorespaces Special tokens used by the character tokenizer.}}{28}{table.caption.22}%
+\setforeignlanguage {english}
+\contentsline {table}{\numberline {3.7}{\ignorespaces Source and target character vocabulary sizes.}}{28}{table.caption.23}%
+\setforeignlanguage {english}
+\contentsline {table}{\numberline {3.8}{\ignorespaces Tensor dimensions of an extracted training batch.}}{30}{table.caption.24}%
+\addvspace {10\p@ }
+\setforeignlanguage {english}
+\setforeignlanguage {english}
+\contentsline {table}{\numberline {4.1}{\ignorespaces Composition of the rule-based mapping dictionary.}}{33}{table.caption.26}%
+\setforeignlanguage {english}
+\setforeignlanguage {english}
+\contentsline {table}{\numberline {4.2}{\ignorespaces Architectural configuration of the GRU encoder--decoder model.}}{36}{table.caption.28}%
+\setforeignlanguage {english}
+\setforeignlanguage {english}
+\setforeignlanguage {english}
+\setforeignlanguage {english}
+\contentsline {table}{\numberline {4.3}{\ignorespaces Architectural configuration of the bidirectional GRU encoder--decoder model.}}{43}{table.caption.32}%
+\setforeignlanguage {english}
+\setforeignlanguage {english}
+\setforeignlanguage {english}
+\contentsline {table}{\numberline {4.4}{\ignorespaces Architectural configuration of the bidirectional GRU with attention model.}}{49}{table.caption.35}%
+\setforeignlanguage {english}
+\setforeignlanguage {english}
+\setforeignlanguage {english}
+\setforeignlanguage {english}
+\setforeignlanguage {english}
+\contentsline {table}{\numberline {4.5}{\ignorespaces Comparison of the implemented transliteration architectures.}}{58}{table.caption.40}%
+\addvspace {10\p@ }
+\setforeignlanguage {english}
+\contentsline {table}{\numberline {5.1}{\ignorespaces Hardware and software environment.}}{59}{table.caption.41}%
+\setforeignlanguage {english}
+\contentsline {table}{\numberline {5.2}{\ignorespaces Summary of the evaluation metrics.}}{61}{table.caption.42}%
+\setforeignlanguage {english}
+\contentsline {table}{\numberline {5.3}{\ignorespaces Common neural model training configuration.}}{63}{table.caption.43}%
+\setforeignlanguage {english}
+\setforeignlanguage {english}
+\contentsline {table}{\numberline {5.4}{\ignorespaces Illustrative Arabizi spelling variations.}}{66}{table.caption.45}%
+\setforeignlanguage {english}
+\contentsline {table}{\numberline {5.5}{\ignorespaces Experimental comparison criteria.}}{67}{table.caption.46}%
+\addvspace {10\p@ }
+\setforeignlanguage {english}
+\setforeignlanguage {english}
+\contentsline {table}{\numberline {6.1}{\ignorespaces Training and checkpoint validation losses.}}{69}{table.caption.48}%
+\setforeignlanguage {english}
+\setforeignlanguage {english}
+\setforeignlanguage {english}
+\contentsline {table}{\numberline {6.2}{\ignorespaces Validation CER and checkpoint selection.}}{70}{table.caption.51}%
+\setforeignlanguage {english}
+\setforeignlanguage {english}
+\contentsline {table}{\numberline {6.3}{\ignorespaces Performance comparison on the standard test set.}}{71}{table.caption.53}%
+\setforeignlanguage {english}
+\setforeignlanguage {english}
+\contentsline {table}{\numberline {6.4}{\ignorespaces Performance changes between successive architectures. Positive values indicate improvement.}}{72}{table.caption.55}%
+\setforeignlanguage {english}
+\setforeignlanguage {english}
+\contentsline {table}{\numberline {6.5}{\ignorespaces Performance on original and modified Arabizi inputs. All values are expressed as percentages.}}{75}{table.caption.61}%
+\setforeignlanguage {english}
+\setforeignlanguage {english}
+\contentsline {table}{\numberline {6.6}{\ignorespaces Performance changes under spelling variations, expressed in percentage points.}}{76}{table.caption.63}%
+\setforeignlanguage {english}
+\setforeignlanguage {english}
+\contentsline {table}{\numberline {6.7}{\ignorespaces Representative transliteration examples from the standard test set.}}{78}{table.caption.65}%
+\setforeignlanguage {english}
+\contentsline {table}{\numberline {6.8}{\ignorespaces Character-level edit counts across the standard test set.}}{79}{table.caption.66}%
+\setforeignlanguage {english}
+\setforeignlanguage {english}
+\contentsline {table}{\numberline {6.9}{\ignorespaces Most frequent character substitution for each model.}}{80}{table.caption.68}%
+\setforeignlanguage {english}
+\setforeignlanguage {english}
+\contentsline {table}{\numberline {6.10}{\ignorespaces Prediction length ratio statistics.}}{81}{table.caption.70}%
+\setforeignlanguage {english}
+\contentsline {table}{\numberline {6.11}{\ignorespaces Corpus-level CER according to Arabizi input length.}}{82}{table.caption.71}%
+\setforeignlanguage {english}
+\setforeignlanguage {english}
+\addvspace {10\p@ }
+\contentsline {table}{\numberline {A.1}{\ignorespaces Additional held-out test predictions by test ID.}}{88}{table.A.1}%
+\contentsline {table}{\numberline {A.2}{\ignorespaces Model predictions on the original and modified benchmark spellings.}}{90}{table.A.2}%
+\xpginauxfilefalse 

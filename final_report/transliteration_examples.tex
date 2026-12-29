@@ -1,0 +1,230 @@
+% M1: 20261214T163432Z-d722c7f0, epoch 24.
+% M2: 20261213T181453Z-916336d3, epoch 28.
+% M3: 20261130T193633Z-98774137, epoch 25.
+\chapter{Additional Transliteration Examples}
+
+These examples complement the quantitative and qualitative findings in
+Chapter~6. They illustrate differences among the four models on held-out
+inputs and show how their outputs change with alternative Arabizi spellings.
+
+\section{Standard Test Set Examples}
+
+\begingroup
+\setstretch{1.05}
+\small
+\renewcommand{\arraystretch}{1.05}
+\begin{longtable}{@{}p{.16\textwidth}p{\dimexpr.84\textwidth-2\tabcolsep\relax}@{}}
+\caption{Additional held-out test predictions by test ID.}
+\label{tab:appendix-standard-examples}\\
+\toprule
+\textbf{Field} & \textbf{Input or output} \\
+\midrule
+\endfirsthead
+\toprule
+\textbf{Field} & \textbf{Input or output} \\
+\midrule
+\endhead
+\endfoot
+\bottomrule
+\endlastfoot
+
+\multicolumn{2}{@{}l@{}}{\textbf{Test 9728 -- Agreement across all models}} \tabularnewline*
+Arabizi & \raggedright wach t9der t3awed? \tabularnewline*
+Reference & \raggedleft\textarabic{واش تقدر تعاود?} \tabularnewline*
+M0 & \raggedleft\textarabic{واش تقدر تعاود?} \tabularnewline*
+M1 & \raggedleft\textarabic{واش تقدر تعاود?} \tabularnewline*
+M2 & \raggedleft\textarabic{واش تقدر تعاود?} \tabularnewline*
+M3 & \raggedleft\textarabic{واش تقدر تعاود?} \tabularnewline*
+Observation & \raggedright All four match the reference, including punctuation. \tabularnewline
+
+\midrule
+\multicolumn{2}{@{}l@{}}{\textbf{Test 9278 -- Rule-based exact match}} \tabularnewline*
+Arabizi & \raggedright ma3emrek tstaslem \tabularnewline*
+Reference & \raggedleft\textarabic{ماعمرك تستاسلم} \tabularnewline*
+M0 & \raggedleft\textarabic{ماعمرك تستاسلم} \tabularnewline*
+M1 & \raggedleft\textarabic{ماعمّرك تسالّم} \tabularnewline*
+M2 & \raggedleft\textarabic{ماعمّرك تستمل} \tabularnewline*
+M3 & \raggedleft\textarabic{ماعمّرك تستاسلم} \tabularnewline*
+Observation & \raggedright M0 alone matches the reference. M3 adds a shadda in \textarabic{ماعمّرك}. \tabularnewline
+
+\midrule
+\multicolumn{2}{@{}l@{}}{\textbf{Test 6606 -- Bidirectional encoder}} \tabularnewline*
+Arabizi & \raggedright bghit nbddel 7wayji \tabularnewline*
+Reference & \raggedleft\textarabic{بغيت نبدّل حوايجي} \tabularnewline*
+M0 & \raggedleft\textarabic{بغيت نبددل حوايجي} \tabularnewline*
+M1 & \raggedleft\textarabic{بغيت نبدّل شي حوايج} \tabularnewline*
+M2 & \raggedleft\textarabic{بغيت نبدّل حوايجي} \tabularnewline*
+M3 & \raggedleft\textarabic{بغيت نبدّل حوايجي} \tabularnewline*
+Observation & \raggedright M1 adds \textarabic{شي} and changes the final word. M2 and M3 match the reference. \tabularnewline
+
+\midrule
+\multicolumn{2}{@{}l@{}}{\textbf{Test 7164 -- Additive attention}} \tabularnewline*
+Arabizi & \raggedright nsit makhelleStch lwifi \tabularnewline*
+Reference & \raggedleft\textarabic{نسيت ماخلّصتش لويفي} \tabularnewline*
+M0 & \raggedleft\textarabic{نسيت ماخللستش لويفي} \tabularnewline*
+M1 & \raggedleft\textarabic{نسيت ماسخولش لفلوس} \tabularnewline*
+M2 & \raggedleft\textarabic{نسيت الماخلّش طريقو} \tabularnewline*
+M3 & \raggedleft\textarabic{نسيت ماخلّصتش لويفي} \tabularnewline*
+Observation & \raggedright M3 is the only exact match. M1 and M2 replace the final word for Wi-Fi. \tabularnewline
+
+\midrule
+\multicolumn{2}{@{}l@{}}{\textbf{Test 1977 -- Long input sequence}} \tabularnewline*
+Arabizi & \raggedright 3reft annaha s3iba b nisba lik 7it lkhl3a o lojik makaytjm3och 3adatan \tabularnewline*
+Reference & \raggedleft\textarabic{عرفت أنّاها سعيبا ب نيسبا ليك حيت لخلعا أُ لوجيك ماكايتجمعوش عاداتان} \tabularnewline*
+M0 & \raggedleft\textarabic{عرفت انناها سعيبا ب نيسبا ليك حيت لخلعا و لوجيك ماكايتجمعوش عاداتان} \tabularnewline*
+M1 & \raggedleft\textarabic{عرفت أنا ناعس بيلا غادي نتعلّم لكوياسا ديالي كاتعاونّي باش نبغيو تعاود} \tabularnewline*
+M2 & \raggedleft\textarabic{عرفت أنا أسّابني هاد ليا كايتخاسنا عليا لماسباح لي كايعيش لوقت لي كامل ديالك} \tabularnewline*
+M3 & \raggedleft\textarabic{عرفت أنّاها سعيبا ب نيسبا ليك حيت لخلعا أُ لوجيك ماكايتجمعوش عاداتان} \tabularnewline*
+Observation & \raggedright M3 matches the full reference. M1 and M2 diverge after the opening phrase. \tabularnewline
+
+\midrule
+\multicolumn{2}{@{}l@{}}{\textbf{Test 2734 -- Ambiguous character mapping}} \tabularnewline*
+Arabizi & \raggedright Sir nta. \tabularnewline*
+Reference & \raggedleft\textarabic{سير نتا.} \tabularnewline*
+M0 & \raggedleft\textarabic{سير نتا.} \tabularnewline*
+M1 & \raggedleft\textarabic{سير نتا.} \tabularnewline*
+M2 & \raggedleft\textarabic{صير نتا.} \tabularnewline*
+M3 & \raggedleft\textarabic{صير نتا.} \tabularnewline*
+Observation & \raggedright M2 and M3 render \texttt{S} as \textarabic{ص}, whereas the reference uses \textarabic{س}. \tabularnewline
+
+\midrule
+\multicolumn{2}{@{}l@{}}{\textbf{Test 3776 -- Remaining M3 orthographic error}} \tabularnewline*
+Arabizi & \raggedright kol mo3alim kaytkhaSSaS f maadda \tabularnewline*
+Reference & \raggedleft\textarabic{كول موعاليم كايتخاصّاص ف مادّا} \tabularnewline*
+M0 & \raggedleft\textarabic{كول موعاليم كايتخاسساس ف ماددا} \tabularnewline*
+M1 & \raggedleft\textarabic{كول مومكين تاخود معا صحابك} \tabularnewline*
+M2 & \raggedleft\textarabic{كول مولّيكا عجمتاع خاصا معافا} \tabularnewline*
+M3 & \raggedleft\textarabic{كول موعاليم كايتخاصّاص ف ماددا} \tabularnewline*
+Observation & \raggedright M3 doubles the letter \textarabic{د} in \textarabic{ماددا}. The reference uses a shadda in \textarabic{مادّا}. \tabularnewline
+
+\midrule
+\multicolumn{2}{@{}l@{}}{\textbf{Test 4166 -- Sequence generation failure}} \tabularnewline*
+Arabizi & \raggedright mli kaygol l Chouaib bli rah rah bgha ibddel ljow \tabularnewline*
+Reference & \raggedleft\textarabic{ملي كايڭول ل شعيب بلي راه بغا إبدّل لجو} \tabularnewline*
+M0 & \raggedleft\textarabic{ملي كايگول ل شوايب بلي راه راه بغا يبددل لجوو} \tabularnewline*
+M1 & \raggedleft\textarabic{ملي كليا لهووا شي بار لغابا باش يدّيه بلعبا} \tabularnewline*
+M2 & \raggedleft\textarabic{ملي كايلخو بشويا ل أُ بار ديال لهضرا باش إخرج} \tabularnewline*
+M3 & \raggedleft\textarabic{ملي كايڭول ل شوايب بلي راه راه بغا بباد لبدّل لجوو} \tabularnewline*
+Observation & \raggedright M3 repeats \textarabic{راه} as in the input and distorts the phrase for changing the atmosphere. \tabularnewline
+\end{longtable}
+\endgroup
+
+\section{Spelling Variation Examples}
+
+Each of the ten benchmark pairs shares one Arabic-script reference.
+Both spellings were evaluated with the Chapter~6 baseline and checkpoints.
+
+\begingroup
+\setstretch{1.05}
+\small
+\renewcommand{\arraystretch}{1.05}
+\begin{longtable}{@{}p{.15\textwidth}*{2}{p{\dimexpr.425\textwidth-2\tabcolsep\relax}}@{}}
+\caption{Model predictions on the original and modified benchmark spellings.}
+\label{tab:appendix-spelling-examples}\\
+\toprule
+\textbf{Field} & \textbf{Original spelling} & \textbf{Modified spelling} \\
+\midrule
+\endfirsthead
+\toprule
+\textbf{Field} & \textbf{Original spelling} & \textbf{Modified spelling} \\
+\midrule
+\endhead
+\endfoot
+\bottomrule
+\endlastfoot
+
+\multicolumn{3}{@{}l@{}}{\textbf{Test 9}} \tabularnewline*
+Arabizi & \raggedright bghit n3ref ch7al b9a lia tlwe9t bach n9ra & \raggedright bghit n3ref chhal b9a lia tlwe9t bach n9ra \tabularnewline*
+Reference & \multicolumn{2}{p{\dimexpr.85\textwidth-2\tabcolsep\relax}@{}}{\raggedleft\textarabic{بغيت نعرف شحال بقا ليا تلوقت باش نقرا}} \tabularnewline*
+M0 & \raggedleft\textarabic{بغيت نعرف شحال بقا ليا تلوقت باش نقرا} & \raggedleft\textarabic{بغيت نعرف شهال بقا ليا تلوقت باش نقرا} \tabularnewline*
+M1 & \raggedleft\textarabic{بغيت نقرّش بزاف تلقا شي حاجا توقول!} & \raggedleft\textarabic{بغيت نقرّش بزاف تلقاهوا شي باقي تلقاو لبارح} \tabularnewline*
+M2 & \raggedleft\textarabic{بغيت نعقل شف باقي تاقلو فلقاريبان أُ لقان} & \raggedleft\textarabic{بغيت نعقل شعر بال بوقيت شارال فلغابا} \tabularnewline*
+M3 & \raggedleft\textarabic{بغيت نعرف شحال بقا ليا تلوقت باش نقرا} & \raggedleft\textarabic{بغيت نعرف شهال بقا ليا تلوقت باش نقرا} \tabularnewline
+
+\midrule
+\multicolumn{3}{@{}l@{}}{\textbf{Test 77}} \tabularnewline*
+Arabizi & \raggedright makan3rfoch 3lihom bzzaf & \raggedright makan3rfoch 3lihom bzaaf \tabularnewline*
+Reference & \multicolumn{2}{p{\dimexpr.85\textwidth-2\tabcolsep\relax}@{}}{\raggedleft\textarabic{ماكانعرفوش عليهوم بزّاف}} \tabularnewline*
+M0 & \raggedleft\textarabic{ماكانعرفوش عليهوم بززاف} & \raggedleft\textarabic{ماكانعرفوش عليهوم بزاف} \tabularnewline*
+M1 & \raggedleft\textarabic{ماكانعرفوش عيش ليمون بزّاف} & \raggedleft\textarabic{ماكانعرفوش عليه بزاف} \tabularnewline*
+M2 & \raggedleft\textarabic{ماكانعرفوش عليه مزيان} & \raggedleft\textarabic{ماكانعرفوش عليه مزيانا} \tabularnewline*
+M3 & \raggedleft\textarabic{ماكانعرفوش عليهوم بزّاف} & \raggedleft\textarabic{ماكانعرفوش عليهوم بزاف} \tabularnewline
+
+\midrule
+\multicolumn{3}{@{}l@{}}{\textbf{Test 161}} \tabularnewline*
+Arabizi & \raggedright ah, wakha. & \raggedright ah, wa5a. \tabularnewline*
+Reference & \multicolumn{2}{p{\dimexpr.85\textwidth-2\tabcolsep\relax}@{}}{\raggedleft\textarabic{أه, واخا.}} \tabularnewline*
+M0 & \raggedleft\textarabic{اه, واخا.} & \raggedleft\textarabic{اه, واخا.} \tabularnewline*
+M1 & \raggedleft\textarabic{أه, واخا.} & \raggedleft\textarabic{أه, وازا.} \tabularnewline*
+M2 & \raggedleft\textarabic{أه, واخا.} & \raggedleft\textarabic{أه, والا.} \tabularnewline*
+M3 & \raggedleft\textarabic{أه, واخا.} & \raggedleft\textarabic{أه, واحا.} \tabularnewline
+
+\midrule
+\multicolumn{3}{@{}l@{}}{\textbf{Test 255}} \tabularnewline*
+Arabizi & \raggedright sm7 lia, wach katsm3 had SSda3? & \raggedright sm7 lia, wash katsm3 had SSda3? \tabularnewline*
+Reference & \multicolumn{2}{p{\dimexpr.85\textwidth-2\tabcolsep\relax}@{}}{\raggedleft\textarabic{سمح ليا, واش كاتسمع هاد الصداع?}} \tabularnewline*
+M0 & \raggedleft\textarabic{سمح ليا, واش كاتسمع هاد سسداع?} & \raggedleft\textarabic{سمح ليا, واش كاتسمع هاد سسداع?} \tabularnewline*
+M1 & \raggedleft\textarabic{سمح ليا أش كادوي معا ساعدا?} & \raggedleft\textarabic{سمح ليا, أُ هادشي سمع أُ كاتساع?} \tabularnewline*
+M2 & \raggedleft\textarabic{سمح ليا, واش كاتستاد علا هاد معاك?} & \raggedleft\textarabic{سمح ليا, واحد كاتسهاد علا هاد مسدود?} \tabularnewline*
+M3 & \raggedleft\textarabic{سمح ليا, واش كاتسمع هاد الصداع?} & \raggedleft\textarabic{سمح ليا, واسه كاتسمع هاد الصداع?} \tabularnewline
+
+\midrule
+\multicolumn{3}{@{}l@{}}{\textbf{Test 559}} \tabularnewline*
+Arabizi & \raggedright bghit nl3eb kora & \raggedright bghit nl3ab kora \tabularnewline*
+Reference & \multicolumn{2}{p{\dimexpr.85\textwidth-2\tabcolsep\relax}@{}}{\raggedleft\textarabic{بغيت نلعب كورا}} \tabularnewline*
+M0 & \raggedleft\textarabic{بغيت نلعب كورا} & \raggedleft\textarabic{بغيت نلعاب كورا} \tabularnewline*
+M1 & \raggedleft\textarabic{بغيت نلعب كورا} & \raggedleft\textarabic{بغيت نلعبو كارب} \tabularnewline*
+M2 & \raggedleft\textarabic{بغيت نلعب كوكرا} & \raggedleft\textarabic{بغيت نلعاب كوكرا} \tabularnewline*
+M3 & \raggedleft\textarabic{بغيت نلعب كورا} & \raggedleft\textarabic{بغيت نلعاب كورا} \tabularnewline
+
+\midrule
+\multicolumn{3}{@{}l@{}}{\textbf{Test 667}} \tabularnewline*
+Arabizi & \raggedright wach swwelti dak l oustad l bogos? & \raggedright wach swelti dak l oustad l bogos? \tabularnewline*
+Reference & \multicolumn{2}{p{\dimexpr.85\textwidth-2\tabcolsep\relax}@{}}{\raggedleft\textarabic{واش سوّلتي داك ل وستاد ل بوڭوس?}} \tabularnewline*
+M0 & \raggedleft\textarabic{واش سوولتي داك ل وستاد ل بوگوس?} & \raggedleft\textarabic{واش سولتي داك ل وستاد ل بوگوس?} \tabularnewline*
+M1 & \raggedleft\textarabic{واش سودول ل ديال توبك ل دوتّا?} & \raggedleft\textarabic{واش سود لي لقتود ديال لباط علا?} \tabularnewline*
+M2 & \raggedleft\textarabic{واش سوسلتي لواد كاتسدّ لبود?} & \raggedleft\textarabic{واش سوستي ل دوك الدار تلبيد.} \tabularnewline*
+M3 & \raggedleft\textarabic{واش سوّلتي داك ل أُستاد ل بوڭوس?} & \raggedleft\textarabic{واش سولتي داك ل أُستاد ل بوڭوس?} \tabularnewline
+
+\midrule
+\multicolumn{3}{@{}l@{}}{\textbf{Test 698}} \tabularnewline*
+Arabizi & \raggedright dazt lih tomobila 3la rjlih, khrej mnno ddemm bzaf & \raggedright dazt lih tomobila 3la rjlih, 5rej mnno ddemm bzaf \tabularnewline*
+Reference & \multicolumn{2}{p{\dimexpr.85\textwidth-2\tabcolsep\relax}@{}}{\raggedleft\textarabic{دازت ليه توموبيلا علا رجليه, خرج منّو الدمّ بزاف}} \tabularnewline*
+M0 & \raggedleft\textarabic{دازت ليه توموبيلا علا رجليه, خرج مننو ددمم بزاف} & \raggedleft\textarabic{دازت ليه توموبيلا علا رجليه, خرج مننو ددمم بزاف} \tabularnewline*
+M1 & \raggedleft\textarabic{دايت ليهوم بعيد لعاريبا معا شي ماكان عندهوم ربعا} & \raggedleft\textarabic{دايت ليهوم بزّاف علا لموريحين علا شي مارا بعد ليهوم} \tabularnewline*
+M2 & \raggedleft\textarabic{دازت ليهوم زويت بزاف ل أنّاهو مرّا خرا مجموعيل} & \raggedleft\textarabic{دازت ليهوم تزيوج بل برّا معا لموهراج ديالنا} \tabularnewline*
+M3 & \raggedleft\textarabic{دازت ليه توموبيلا علا رجليه, خرج منّو الدمّ بزاف} & \raggedleft\textarabic{دازت ليه توموبيلا علا رجليه, ورج منّو الدمّ بزاف} \tabularnewline
+
+\midrule
+\multicolumn{3}{@{}l@{}}{\textbf{Test 760}} \tabularnewline*
+Arabizi & \raggedright wach kantsnnaw chi 7erb? & \raggedright wach kantsnnaw shi 7erb? \tabularnewline*
+Reference & \multicolumn{2}{p{\dimexpr.85\textwidth-2\tabcolsep\relax}@{}}{\raggedleft\textarabic{واش كانتسنّاو شي حرب?}} \tabularnewline*
+M0 & \raggedleft\textarabic{واش كانتسنناو شي حرب?} & \raggedleft\textarabic{واش كانتسنناو شي حرب?} \tabularnewline*
+M1 & \raggedleft\textarabic{واش كانتسنّا شوييّا حرب?} & \raggedleft\textarabic{واش كانتسنّا واحد يصلّيه?} \tabularnewline*
+M2 & \raggedleft\textarabic{واش كانتسنّا شويا برحر?} & \raggedleft\textarabic{واش كانتسنّا أُ وخّير الصحب?} \tabularnewline*
+M3 & \raggedleft\textarabic{واش كانتسنّاو شي حرب?} & \raggedleft\textarabic{واش كانتسنّاو سهي حرب?} \tabularnewline
+
+\midrule
+\multicolumn{3}{@{}l@{}}{\textbf{Test 827}} \tabularnewline*
+Arabizi & \raggedright nchoufouk & \raggedright nchufouk \tabularnewline*
+Reference & \multicolumn{2}{p{\dimexpr.85\textwidth-2\tabcolsep\relax}@{}}{\raggedleft\textarabic{نشوفوك}} \tabularnewline*
+M0 & \raggedleft\textarabic{نشوفوك} & \raggedleft\textarabic{نشوفوك} \tabularnewline*
+M1 & \raggedleft\textarabic{نشوفوك} & \raggedleft\textarabic{نشوفوك} \tabularnewline*
+M2 & \raggedleft\textarabic{نشوفوك} & \raggedleft\textarabic{نشوفوك} \tabularnewline*
+M3 & \raggedleft\textarabic{نشوفوك} & \raggedleft\textarabic{نشوفوك} \tabularnewline
+
+\midrule
+\multicolumn{3}{@{}l@{}}{\textbf{Test 2137}} \tabularnewline*
+Arabizi & \raggedright ch7al f 3omrek? & \raggedright ch7al f 3umrek? \tabularnewline*
+Reference & \multicolumn{2}{p{\dimexpr.85\textwidth-2\tabcolsep\relax}@{}}{\raggedleft\textarabic{شحال ف عومرك?}} \tabularnewline*
+M0 & \raggedleft\textarabic{شحال ف عومرك?} & \raggedleft\textarabic{شحال ف عومرك?} \tabularnewline*
+M1 & \raggedleft\textarabic{شحال ف عمّرك?} & \raggedleft\textarabic{شحال ف عمرك?} \tabularnewline*
+M2 & \raggedleft\textarabic{شحال عفرك موفكر?} & \raggedleft\textarabic{شحال عفرك موفكر?} \tabularnewline*
+M3 & \raggedleft\textarabic{شحال ف عومرك?} & \raggedleft\textarabic{شحال ف عممرك?} \tabularnewline
+\end{longtable}
+\endgroup
+
+For test 161, M0 gives the same output under both spellings. All three
+neural models match the original reference and change their output on
+the modified input. For test 827, all four models match the reference
+under both spellings.

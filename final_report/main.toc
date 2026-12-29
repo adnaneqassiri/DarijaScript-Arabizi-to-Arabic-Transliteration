@@ -1,0 +1,121 @@
+\xpginauxfiletrue 
+\selectlanguage *{english}
+\contentsline {chapter}{Abstract}{i}{chapter*.1}%
+\contentsline {chapter}{List of Figures}{vi}{section*.3}%
+\contentsline {chapter}{List of Tables}{viii}{section*.5}%
+\contentsline {chapter}{List of Abbreviations}{x}{chapter*.7}%
+\contentsline {chapter}{\numberline {1}Introduction}{1}{chapter.1}%
+\contentsline {section}{\numberline {1.1}Context and Motivation}{1}{section.1.1}%
+\contentsline {section}{\numberline {1.2}Problem Statement}{2}{section.1.2}%
+\contentsline {section}{\numberline {1.3}Project Objectives}{3}{section.1.3}%
+\contentsline {chapter}{\numberline {2}Theoretical Background and Literature Review}{4}{chapter.2}%
+\contentsline {section}{\numberline {2.1}Moroccan Darija and Arabizi}{4}{section.2.1}%
+\contentsline {subsection}{\numberline {2.1.1}Characteristics of Moroccan Arabizi}{4}{subsection.2.1.1}%
+\contentsline {subsection}{\numberline {2.1.2}Linguistic and Orthographic Challenges}{5}{subsection.2.1.2}%
+\contentsline {section}{\numberline {2.2}Automatic Transliteration}{6}{section.2.2}%
+\contentsline {subsection}{\numberline {2.2.1}Transliteration versus Translation}{6}{subsection.2.2.1}%
+\contentsline {subsection}{\numberline {2.2.2}Rule-Based Transliteration}{6}{subsection.2.2.2}%
+\contentsline {subsection}{\numberline {2.2.3}Neural Transliteration}{7}{subsection.2.2.3}%
+\contentsline {section}{\numberline {2.3}Text Representation}{8}{section.2.3}%
+\contentsline {subsection}{\numberline {2.3.1}Character-Level Tokenization}{8}{subsection.2.3.1}%
+\contentsline {subsection}{\numberline {2.3.2}Trainable Character Embeddings}{9}{subsection.2.3.2}%
+\contentsline {section}{\numberline {2.4}Sequence-to-Sequence Models}{10}{section.2.4}%
+\contentsline {subsection}{\numberline {2.4.1}Encoder--Decoder Architecture}{11}{subsection.2.4.1}%
+\contentsline {subsection}{\numberline {2.4.2}Gated Recurrent Units (GRU)}{12}{subsection.2.4.2}%
+\contentsline {subsection}{\numberline {2.4.3}Bidirectional Encoding}{13}{subsection.2.4.3}%
+\contentsline {subsection}{\numberline {2.4.4}Attention Mechanisms}{15}{subsection.2.4.4}%
+\contentsline {section}{\numberline {2.5}Related Work}{16}{section.2.5}%
+\contentsline {chapter}{\numberline {3}Dataset and Data Preparation}{17}{chapter.3}%
+\contentsline {section}{\numberline {3.1}DODa-10K Dataset Description}{17}{section.3.1}%
+\contentsline {section}{\numberline {3.2}Exploratory Data Analysis}{17}{section.3.2}%
+\contentsline {subsection}{\numberline {3.2.1}Dataset Statistics}{18}{subsection.3.2.1}%
+\contentsline {subsection}{\numberline {3.2.2}Sequence Length Distribution}{19}{subsection.3.2.2}%
+\contentsline {subsubsection}{\numberline {3.2.2.1}Character-Level Sequence Length}{19}{subsubsection.3.2.2.1}%
+\contentsline {subsubsection}{\numberline {3.2.2.2}Word-Level Sequence Length}{20}{subsubsection.3.2.2.2}%
+\contentsline {subsubsection}{\numberline {3.2.2.3}Source--Target Length Correlation}{21}{subsubsection.3.2.2.3}%
+\contentsline {subsection}{\numberline {3.2.3}Character Distribution}{21}{subsection.3.2.3}%
+\contentsline {subsubsection}{\numberline {3.2.3.1}Character Frequency Analysis}{22}{subsubsection.3.2.3.1}%
+\contentsline {subsubsection}{\numberline {3.2.3.2}Numerical Character Distribution}{22}{subsubsection.3.2.3.2}%
+\contentsline {subsubsection}{\numberline {3.2.3.3}Character Bigram Analysis}{23}{subsubsection.3.2.3.3}%
+\contentsline {section}{\numberline {3.3}Data Cleaning and Normalization}{24}{section.3.3}%
+\contentsline {section}{\numberline {3.4}Dataset Partitioning}{25}{section.3.4}%
+\contentsline {section}{\numberline {3.5}Character-Level Tokenization}{26}{section.3.5}%
+\contentsline {section}{\numberline {3.6}Vocabulary Construction}{27}{section.3.6}%
+\contentsline {section}{\numberline {3.7}Sequence Encoding, Padding and Batching}{28}{section.3.7}%
+\contentsline {subsection}{\numberline {3.7.1}Sequence Encoding}{29}{subsection.3.7.1}%
+\contentsline {subsection}{\numberline {3.7.2}Dynamic Padding}{29}{subsection.3.7.2}%
+\contentsline {subsection}{\numberline {3.7.3}Batch Construction}{29}{subsection.3.7.3}%
+\contentsline {chapter}{\numberline {4}Methodology and Model Architectures}{31}{chapter.4}%
+\contentsline {section}{\numberline {4.1}Comparative Study Framework}{31}{section.4.1}%
+\contentsline {section}{\numberline {4.2}Rule-Based Character Mapping (M0)}{32}{section.4.2}%
+\contentsline {subsection}{\numberline {4.2.1}General Principle}{32}{subsection.4.2.1}%
+\contentsline {subsection}{\numberline {4.2.2}Character Mapping Strategy}{33}{subsection.4.2.2}%
+\contentsline {subsection}{\numberline {4.2.3}Transliteration Process}{34}{subsection.4.2.3}%
+\contentsline {section}{\numberline {4.3}GRU Encoder--Decoder (M1)}{35}{section.4.3}%
+\contentsline {subsection}{\numberline {4.3.1}Overall Architecture}{35}{subsection.4.3.1}%
+\contentsline {subsection}{\numberline {4.3.2}Character Embedding Layers}{37}{subsection.4.3.2}%
+\contentsline {subsection}{\numberline {4.3.3}GRU Encoder}{39}{subsection.4.3.3}%
+\contentsline {subsection}{\numberline {4.3.4}GRU Decoder}{40}{subsection.4.3.4}%
+\contentsline {subsubsection}{\numberline {4.3.4.1}Decoding During Training}{40}{subsubsection.4.3.4.1}%
+\contentsline {subsubsection}{\numberline {4.3.4.2}Decoding During Inference}{41}{subsubsection.4.3.4.2}%
+\contentsline {section}{\numberline {4.4}Bidirectional GRU Encoder--Decoder (M2)}{42}{section.4.4}%
+\contentsline {subsection}{\numberline {4.4.1}Overall Architecture}{42}{subsection.4.4.1}%
+\contentsline {subsection}{\numberline {4.4.2}Bidirectional GRU Encoder}{44}{subsection.4.4.2}%
+\contentsline {subsection}{\numberline {4.4.3}Encoder-to-Decoder Bridge}{45}{subsection.4.4.3}%
+\contentsline {subsection}{\numberline {4.4.4}GRU Decoder}{47}{subsection.4.4.4}%
+\contentsline {section}{\numberline {4.5}Bidirectional GRU with Attention (M3)}{48}{section.4.5}%
+\contentsline {subsection}{\numberline {4.5.1}Overall Architecture}{48}{subsection.4.5.1}%
+\contentsline {subsection}{\numberline {4.5.2}Additive Attention Mechanism}{51}{subsection.4.5.2}%
+\contentsline {subsection}{\numberline {4.5.3}Attention-Based Decoder}{53}{subsection.4.5.3}%
+\contentsline {subsubsection}{\numberline {4.5.3.1}Context-Aware Recurrent Processing}{54}{subsubsection.4.5.3.1}%
+\contentsline {subsubsection}{\numberline {4.5.3.2}Context-Aware Output Projection}{54}{subsubsection.4.5.3.2}%
+\contentsline {subsubsection}{\numberline {4.5.3.3}Training and Inference}{55}{subsubsection.4.5.3.3}%
+\contentsline {section}{\numberline {4.6}Architecture Comparison}{57}{section.4.6}%
+\contentsline {chapter}{\numberline {5}Experimental Setup and Evaluation Protocol}{59}{chapter.5}%
+\contentsline {section}{\numberline {5.1}Experimental Environment}{59}{section.5.1}%
+\contentsline {subsection}{\numberline {5.1.1}Hardware and Software Environment}{59}{subsection.5.1.1}%
+\contentsline {subsection}{\numberline {5.1.2}Reproducibility}{59}{subsection.5.1.2}%
+\contentsline {section}{\numberline {5.2}Evaluation Metrics}{60}{section.5.2}%
+\contentsline {subsection}{\numberline {5.2.1}Character Error Rate (CER)}{60}{subsection.5.2.1}%
+\contentsline {subsection}{\numberline {5.2.2}Word Error Rate (WER)}{60}{subsection.5.2.2}%
+\contentsline {subsection}{\numberline {5.2.3}Exact Match Accuracy}{61}{subsection.5.2.3}%
+\contentsline {section}{\numberline {5.3}Training Configuration}{61}{section.5.3}%
+\contentsline {subsection}{\numberline {5.3.1}Training Objective and Loss Function}{62}{subsection.5.3.1}%
+\contentsline {subsection}{\numberline {5.3.2}Hyperparameters and Optimization}{62}{subsection.5.3.2}%
+\contentsline {subsection}{\numberline {5.3.3}Validation and Checkpoint Selection}{64}{subsection.5.3.3}%
+\contentsline {section}{\numberline {5.4}Evaluation Protocol}{65}{section.5.4}%
+\contentsline {subsection}{\numberline {5.4.1}Standard Test Set Evaluation}{66}{subsection.5.4.1}%
+\contentsline {subsection}{\numberline {5.4.2}Spelling Variation Robustness Evaluation}{66}{subsection.5.4.2}%
+\contentsline {subsection}{\numberline {5.4.3}Experimental Comparison Criteria}{67}{subsection.5.4.3}%
+\contentsline {chapter}{\numberline {6}Results and Discussion}{68}{chapter.6}%
+\contentsline {section}{\numberline {6.1}Training Performance}{68}{section.6.1}%
+\contentsline {subsection}{\numberline {6.1.1}Training and Validation Loss}{68}{subsection.6.1.1}%
+\contentsline {subsection}{\numberline {6.1.2}Validation CER and Model Convergence}{70}{subsection.6.1.2}%
+\contentsline {section}{\numberline {6.2}Standard Test Set Results}{71}{section.6.2}%
+\contentsline {subsection}{\numberline {6.2.1}Quantitative Results}{71}{subsection.6.2.1}%
+\contentsline {subsection}{\numberline {6.2.2}Comparative Performance Analysis}{72}{subsection.6.2.2}%
+\contentsline {paragraph}{From rule-based mapping to neural sequence learning (M0 $\rightarrow $ M1).}{73}{paragraph*.56}%
+\contentsline {paragraph}{Contribution of bidirectional encoding (M1 $\rightarrow $ M2).}{73}{paragraph*.57}%
+\contentsline {paragraph}{Contribution of attention (M2 $\rightarrow $ M3).}{73}{paragraph*.58}%
+\contentsline {paragraph}{Model complexity and performance.}{73}{paragraph*.59}%
+\contentsline {section}{\numberline {6.3}Robustness to Spelling Variations}{74}{section.6.3}%
+\contentsline {subsection}{\numberline {6.3.1}Quantitative Robustness Results}{75}{subsection.6.3.1}%
+\contentsline {subsection}{\numberline {6.3.2}Impact of Spelling Variations on Model Performance}{75}{subsection.6.3.2}%
+\contentsline {section}{\numberline {6.4}Qualitative Analysis}{77}{section.6.4}%
+\contentsline {subsection}{\numberline {6.4.1}Representative Transliteration Examples}{77}{subsection.6.4.1}%
+\contentsline {subsection}{\numberline {6.4.2}Error Analysis}{79}{subsection.6.4.2}%
+\contentsline {subsubsection}{\numberline {6.4.2.1}Character-Level Error Distribution}{79}{subsubsection.6.4.2.1}%
+\contentsline {subsubsection}{\numberline {6.4.2.2}Frequent Character Confusions}{80}{subsubsection.6.4.2.2}%
+\contentsline {subsubsection}{\numberline {6.4.2.3}Sequence-Level Error Patterns}{80}{subsubsection.6.4.2.3}%
+\contentsline {subsubsection}{\numberline {6.4.2.4}Performance According to Input Length}{82}{subsubsection.6.4.2.4}%
+\contentsline {subsubsection}{\numberline {6.4.2.5}Remaining Errors of the Attention-Based Model}{83}{subsubsection.6.4.2.5}%
+\contentsline {section}{\numberline {6.5}Discussion}{83}{section.6.5}%
+\contentsline {subsection}{\numberline {6.5.1}Contribution of Bidirectional Encoding}{84}{subsection.6.5.1}%
+\contentsline {subsection}{\numberline {6.5.2}Contribution of the Attention Mechanism}{84}{subsection.6.5.2}%
+\contentsline {subsection}{\numberline {6.5.3}Model Complexity and Performance Trade-Off}{85}{subsection.6.5.3}%
+\contentsline {subsection}{\numberline {6.5.4}Limitations of the Study}{86}{subsection.6.5.4}%
+\contentsline {chapter}{References}{87}{chapter*.74}%
+\contentsline {chapter}{\numberline {A}Additional Transliteration Examples}{88}{appendix.A}%
+\contentsline {section}{\numberline {A.1}Standard Test Set Examples}{88}{section.A.1}%
+\contentsline {section}{\numberline {A.2}Spelling Variation Examples}{90}{section.A.2}%
+\xpginauxfilefalse 
